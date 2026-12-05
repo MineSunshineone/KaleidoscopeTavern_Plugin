@@ -1,0 +1,4 @@
+# disarmable omitted: inherit config.yml tomb-raider-disarmable.
+# Add a disarmable list of entity IDs/tags for a CE override; [] disables disarming.
+kaleidoscope_tavern:tomb_raider:
+  kaleidoscope_tavern:tomb_raider: {}

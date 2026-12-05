@@ -1,0 +1,49 @@
+items:
+  show:kaleidoscope_tavern/chalkboard/small:
+    material: minecraft:paper
+    model:
+      type: model
+      model: kaleidoscope_tavern:item/ported/chalkboard/small
+      transformation:
+        - 1.75
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - -1.75
+        - 0.0
+        - 0.5
+        - 0.0
+        - 0.0
+        - -1.75
+        - -0.46875
+        - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/chalkboard/large:
+    material: minecraft:paper
+    model:
+      type: model
+      model: kaleidoscope_tavern:item/ported/chalkboard/large
+      transformation:
+        - 3.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - 0.0
+        - -3.0
+        - 0.0
+        - 0.5
+        - 0.0
+        - 0.0
+        - -3.0
+        - -0.46875
+        - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）

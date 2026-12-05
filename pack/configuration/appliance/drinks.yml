@@ -1,0 +1,1730 @@
+blocks:
+  kaleidoscope_tavern:allium_garden:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:allium_garden
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:bloody_mary:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:bloody_mary
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:brandy:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:brandy
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 3
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 3
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:brass_heart:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:brass_heart
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:carignan:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:carignan
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 3
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 3
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:champagne:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:champagne
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:depth_charge:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:depth_charge
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:dragon_breath_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+      stored_item: minecraft:dragon_breath
+      populate_default: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:emerald:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:emerald
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:empty_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:empty_bottle
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:empty_glassware:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:empty_glassware
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:glowflower_brew:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:glowflower_brew
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:godfather:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:godfather
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:grasshopper:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:grasshopper
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:honey_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+      stored_item: minecraft:honey_bottle
+      populate_default: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:honey_wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:honey_wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:ice_wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:ice_wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:luminous_bride:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:luminous_bride
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:madame_shexiang:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:madame_shexiang
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:miners_star:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:miners_star
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:mojito:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:mojito
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:molotov:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:molotov
+      luminance: 14
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:mother_snow:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:mother_snow
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:mystery_cocktail:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:mystery_cocktail
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:nether_special:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:nether_special
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:plum_wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:plum_wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:polaris_sweet_white:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:polaris_sweet_white
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:potion_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+      stored_item: minecraft:potion
+      populate_default: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:red_queen:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:red_queen
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:riesling_dry_white:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:riesling_dry_white
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:rum:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:rum
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sakura_wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sakura_wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sauvignon_blanc_dry_white:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sauvignon_blanc_dry_white
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:screwdriver:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:screwdriver
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sculk_special:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sculk_special
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sherry:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sherry
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:signature_cocktail:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:signature_cocktail
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sunset_glow:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sunset_glow
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 3
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 3
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:sweet_berry_wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:sweet_berry_wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:vinegar:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:vinegar
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:vodka:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:vodka
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:water_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+      stored_item: minecraft:potion
+      populate_default: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:watermelon_juice:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:watermelon_juice
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:whiskey:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:whiskey
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:white_lady:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:white_lady
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:wine:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+      item: kaleidoscope_tavern:wine
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 4
+      bottled: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []
+  kaleidoscope_tavern:xp_bottle:
+    settings:
+      hardness: 0
+      resistance: 0.3
+      push_reaction: popped
+    behavior:
+      type: kaleidoscope_tavern:drink
+      max_count: 1
+      bottled: false
+      stored_item: minecraft:experience_bottle
+      populate_default: true
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        'false':
+          state: minecraft:barrier
+          transparent: true
+        'true':
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+      variants:
+        waterlogged=false:
+          appearance: 'false'
+        waterlogged=true:
+          appearance: 'true'
+          settings:
+            fluid_state: water
+    loot:
+      pools: []

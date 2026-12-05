@@ -1,0 +1,4 @@
+# breakable omitted: inherit config.yml ardent-heat-breakable.
+# Add breakable: [minecraft:end_stone, "#minecraft:base_stone_overworld"] for a CE override; [] disables breaking.
+kaleidoscope_tavern:ardent_heat:
+  kaleidoscope_tavern:ardent_heat: {}

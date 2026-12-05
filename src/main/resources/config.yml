@@ -1,0 +1,66 @@
+bottled-drinks:
+  - kaleidoscope_tavern:brandy
+  - kaleidoscope_tavern:carignan
+  - kaleidoscope_tavern:champagne
+  - kaleidoscope_tavern:glowflower_brew
+  - kaleidoscope_tavern:honey_wine
+  - kaleidoscope_tavern:ice_wine
+  - kaleidoscope_tavern:luminous_bride
+  - kaleidoscope_tavern:madame_shexiang
+  - kaleidoscope_tavern:miners_star
+  - kaleidoscope_tavern:mother_snow
+  - kaleidoscope_tavern:plum_wine
+  - kaleidoscope_tavern:polaris_sweet_white
+  - kaleidoscope_tavern:red_queen
+  - kaleidoscope_tavern:riesling_dry_white
+  - kaleidoscope_tavern:rum
+  - kaleidoscope_tavern:sakura_wine
+  - kaleidoscope_tavern:sauvignon_blanc_dry_white
+  - kaleidoscope_tavern:sherry
+  - kaleidoscope_tavern:sunset_glow
+  - kaleidoscope_tavern:sweet_berry_wine
+  - kaleidoscope_tavern:vinegar
+  - kaleidoscope_tavern:vodka
+  - kaleidoscope_tavern:watermelon_juice
+  - kaleidoscope_tavern:whiskey
+  - kaleidoscope_tavern:wine
+pressing-tub-drop-contents-on-non-juiceable: true
+infinite-lava-from-tap: true
+vanilla-bottle-placement:
+  water_bottle: true
+  potion_bottle: true
+  honey_bottle: true
+  dragon_breath_bottle: true
+  xp_bottle: true
+grass-stealth-plants:
+  - minecraft:short_grass
+  - minecraft:tall_grass
+  - minecraft:fern
+  - minecraft:large_fern
+  - minecraft:dead_bush
+  - minecraft:nether_sprouts
+  - minecraft:crimson_roots
+  - minecraft:warped_roots
+  - minecraft:lilac
+  - minecraft:rose_bush
+  - minecraft:peony
+  - minecraft:pitcher_plant
+  - minecraft:sugar_cane
+  - minecraft:sweet_berry_bush
+  - minecraft:sunflower
+ardent-heat-breakable:
+  - '#minecraft:base_stone_overworld'
+  - '#minecraft:base_stone_nether'
+  - minecraft:end_stone
+tomb-raider-disarmable:
+  - '#minecraft:skeletons'
+  - minecraft:zombie
+  - minecraft:zombie_villager
+  - minecraft:drowned
+  - minecraft:husk
+  - minecraft:piglin
+  - minecraft:piglin_brute
+  - minecraft:zombified_piglin
+  - minecraft:vindicator
+  - minecraft:pillager
+  - minecraft:witch

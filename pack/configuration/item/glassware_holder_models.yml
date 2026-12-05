@@ -1,0 +1,6 @@
+items:
+  show:kaleidoscope_tavern/glassware_holder/cup:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/mixology/empty_glassware
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）

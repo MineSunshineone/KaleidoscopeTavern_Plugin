@@ -1,0 +1,71 @@
+items:
+  show:kaleidoscope_tavern/painting/cr019_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/cr019
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/david_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/david
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/father_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/father
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/girl_with_pearl_earring_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/girl_with_pearl_earring
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/great_wave_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/great_wave
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/master_marisa_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/master_marisa
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/mona_lisa_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/mona_lisa
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/mondrian_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/mondrian
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/son_of_man_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/son_of_man
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/starry_night_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/starry_night
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/tartaric_acid_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/tartaric_acid
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/unknown_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/unknown
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/van_gogh_self_portrait_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/van_gogh_self_portrait
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
+  show:kaleidoscope_tavern/painting/ysbb_painting:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/painting/ysbb
+    data:
+      item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）

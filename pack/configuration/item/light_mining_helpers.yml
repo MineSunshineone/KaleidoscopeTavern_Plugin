@@ -1,0 +1,124 @@
+items:
+  show:kaleidoscope_tavern/light_break/0:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段1）
+    model: kaleidoscope_tavern:block/light_break/stage_0
+  show:kaleidoscope_tavern/light_break/1:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段2）
+    model: kaleidoscope_tavern:block/light_break/stage_1
+  show:kaleidoscope_tavern/light_break/2:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段3）
+    model: kaleidoscope_tavern:block/light_break/stage_2
+  show:kaleidoscope_tavern/light_break/3:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段4）
+    model: kaleidoscope_tavern:block/light_break/stage_3
+  show:kaleidoscope_tavern/light_break/4:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段5）
+    model: kaleidoscope_tavern:block/light_break/stage_4
+  show:kaleidoscope_tavern/light_break/5:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段6）
+    model: kaleidoscope_tavern:block/light_break/stage_5
+  show:kaleidoscope_tavern/light_break/6:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段7）
+    model: kaleidoscope_tavern:block/light_break/stage_6
+  show:kaleidoscope_tavern/light_break/7:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段8）
+    model: kaleidoscope_tavern:block/light_break/stage_7
+  show:kaleidoscope_tavern/light_break/8:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段9）
+    model: kaleidoscope_tavern:block/light_break/stage_8
+  show:kaleidoscope_tavern/light_break/9:
+    material: minecraft:paper
+    data:
+      item_name: <!i><gray>灯串破坏效果（阶段10）
+    model: kaleidoscope_tavern:block/light_break/stage_9
+templates:
+  kaleidoscope_tavern:light_break/north:
+    scale: 1.002
+    rotation:
+      - 0
+      - 1.0
+      - 0
+      - 6.123233995736766e-17
+    items:
+      - show:kaleidoscope_tavern/light_break/0
+      - show:kaleidoscope_tavern/light_break/1
+      - show:kaleidoscope_tavern/light_break/2
+      - show:kaleidoscope_tavern/light_break/3
+      - show:kaleidoscope_tavern/light_break/4
+      - show:kaleidoscope_tavern/light_break/5
+      - show:kaleidoscope_tavern/light_break/6
+      - show:kaleidoscope_tavern/light_break/7
+      - show:kaleidoscope_tavern/light_break/8
+      - show:kaleidoscope_tavern/light_break/9
+  kaleidoscope_tavern:light_break/east:
+    scale: 1.002
+    rotation:
+      - 0
+      - 0.7071067811865476
+      - 0
+      - 0.7071067811865476
+    items:
+      - show:kaleidoscope_tavern/light_break/0
+      - show:kaleidoscope_tavern/light_break/1
+      - show:kaleidoscope_tavern/light_break/2
+      - show:kaleidoscope_tavern/light_break/3
+      - show:kaleidoscope_tavern/light_break/4
+      - show:kaleidoscope_tavern/light_break/5
+      - show:kaleidoscope_tavern/light_break/6
+      - show:kaleidoscope_tavern/light_break/7
+      - show:kaleidoscope_tavern/light_break/8
+      - show:kaleidoscope_tavern/light_break/9
+  kaleidoscope_tavern:light_break/south:
+    scale: 1.002
+    rotation:
+      - 0
+      - 0.0
+      - 0
+      - 1.0
+    items:
+      - show:kaleidoscope_tavern/light_break/0
+      - show:kaleidoscope_tavern/light_break/1
+      - show:kaleidoscope_tavern/light_break/2
+      - show:kaleidoscope_tavern/light_break/3
+      - show:kaleidoscope_tavern/light_break/4
+      - show:kaleidoscope_tavern/light_break/5
+      - show:kaleidoscope_tavern/light_break/6
+      - show:kaleidoscope_tavern/light_break/7
+      - show:kaleidoscope_tavern/light_break/8
+      - show:kaleidoscope_tavern/light_break/9
+  kaleidoscope_tavern:light_break/west:
+    scale: 1.002
+    rotation:
+      - 0
+      - 0.7071067811865476
+      - 0
+      - -0.7071067811865475
+    items:
+      - show:kaleidoscope_tavern/light_break/0
+      - show:kaleidoscope_tavern/light_break/1
+      - show:kaleidoscope_tavern/light_break/2
+      - show:kaleidoscope_tavern/light_break/3
+      - show:kaleidoscope_tavern/light_break/4
+      - show:kaleidoscope_tavern/light_break/5
+      - show:kaleidoscope_tavern/light_break/6
+      - show:kaleidoscope_tavern/light_break/7
+      - show:kaleidoscope_tavern/light_break/8
+      - show:kaleidoscope_tavern/light_break/9

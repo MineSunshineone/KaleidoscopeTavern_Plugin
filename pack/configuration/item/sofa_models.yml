@@ -1,0 +1,289 @@
+items:
+  show:kaleidoscope_tavern/sofa/white/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/single
+  show:kaleidoscope_tavern/sofa/white/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/left
+  show:kaleidoscope_tavern/sofa/white/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/right
+  show:kaleidoscope_tavern/sofa/white/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/middle
+  show:kaleidoscope_tavern/sofa/white/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/left_corner
+  show:kaleidoscope_tavern/sofa/white/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/white/right_corner
+  show:kaleidoscope_tavern/sofa/orange/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/single
+  show:kaleidoscope_tavern/sofa/orange/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/left
+  show:kaleidoscope_tavern/sofa/orange/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/right
+  show:kaleidoscope_tavern/sofa/orange/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/middle
+  show:kaleidoscope_tavern/sofa/orange/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/left_corner
+  show:kaleidoscope_tavern/sofa/orange/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/orange/right_corner
+  show:kaleidoscope_tavern/sofa/magenta/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/single
+  show:kaleidoscope_tavern/sofa/magenta/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/left
+  show:kaleidoscope_tavern/sofa/magenta/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/right
+  show:kaleidoscope_tavern/sofa/magenta/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/middle
+  show:kaleidoscope_tavern/sofa/magenta/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/left_corner
+  show:kaleidoscope_tavern/sofa/magenta/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/magenta/right_corner
+  show:kaleidoscope_tavern/sofa/light_blue/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/single
+  show:kaleidoscope_tavern/sofa/light_blue/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/left
+  show:kaleidoscope_tavern/sofa/light_blue/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/right
+  show:kaleidoscope_tavern/sofa/light_blue/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/middle
+  show:kaleidoscope_tavern/sofa/light_blue/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/left_corner
+  show:kaleidoscope_tavern/sofa/light_blue/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_blue/right_corner
+  show:kaleidoscope_tavern/sofa/yellow/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/single
+  show:kaleidoscope_tavern/sofa/yellow/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/left
+  show:kaleidoscope_tavern/sofa/yellow/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/right
+  show:kaleidoscope_tavern/sofa/yellow/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/middle
+  show:kaleidoscope_tavern/sofa/yellow/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/left_corner
+  show:kaleidoscope_tavern/sofa/yellow/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/yellow/right_corner
+  show:kaleidoscope_tavern/sofa/lime/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/single
+  show:kaleidoscope_tavern/sofa/lime/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/left
+  show:kaleidoscope_tavern/sofa/lime/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/right
+  show:kaleidoscope_tavern/sofa/lime/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/middle
+  show:kaleidoscope_tavern/sofa/lime/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/left_corner
+  show:kaleidoscope_tavern/sofa/lime/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/lime/right_corner
+  show:kaleidoscope_tavern/sofa/pink/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/single
+  show:kaleidoscope_tavern/sofa/pink/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/left
+  show:kaleidoscope_tavern/sofa/pink/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/right
+  show:kaleidoscope_tavern/sofa/pink/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/middle
+  show:kaleidoscope_tavern/sofa/pink/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/left_corner
+  show:kaleidoscope_tavern/sofa/pink/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/pink/right_corner
+  show:kaleidoscope_tavern/sofa/gray/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/single
+  show:kaleidoscope_tavern/sofa/gray/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/left
+  show:kaleidoscope_tavern/sofa/gray/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/right
+  show:kaleidoscope_tavern/sofa/gray/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/middle
+  show:kaleidoscope_tavern/sofa/gray/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/left_corner
+  show:kaleidoscope_tavern/sofa/gray/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/gray/right_corner
+  show:kaleidoscope_tavern/sofa/light_gray/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/single
+  show:kaleidoscope_tavern/sofa/light_gray/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/left
+  show:kaleidoscope_tavern/sofa/light_gray/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/right
+  show:kaleidoscope_tavern/sofa/light_gray/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/middle
+  show:kaleidoscope_tavern/sofa/light_gray/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/left_corner
+  show:kaleidoscope_tavern/sofa/light_gray/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/light_gray/right_corner
+  show:kaleidoscope_tavern/sofa/cyan/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/single
+  show:kaleidoscope_tavern/sofa/cyan/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/left
+  show:kaleidoscope_tavern/sofa/cyan/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/right
+  show:kaleidoscope_tavern/sofa/cyan/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/middle
+  show:kaleidoscope_tavern/sofa/cyan/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/left_corner
+  show:kaleidoscope_tavern/sofa/cyan/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/cyan/right_corner
+  show:kaleidoscope_tavern/sofa/purple/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/single
+  show:kaleidoscope_tavern/sofa/purple/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/left
+  show:kaleidoscope_tavern/sofa/purple/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/right
+  show:kaleidoscope_tavern/sofa/purple/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/middle
+  show:kaleidoscope_tavern/sofa/purple/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/left_corner
+  show:kaleidoscope_tavern/sofa/purple/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/purple/right_corner
+  show:kaleidoscope_tavern/sofa/blue/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/single
+  show:kaleidoscope_tavern/sofa/blue/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/left
+  show:kaleidoscope_tavern/sofa/blue/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/right
+  show:kaleidoscope_tavern/sofa/blue/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/middle
+  show:kaleidoscope_tavern/sofa/blue/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/left_corner
+  show:kaleidoscope_tavern/sofa/blue/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/blue/right_corner
+  show:kaleidoscope_tavern/sofa/brown/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/single
+  show:kaleidoscope_tavern/sofa/brown/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/left
+  show:kaleidoscope_tavern/sofa/brown/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/right
+  show:kaleidoscope_tavern/sofa/brown/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/middle
+  show:kaleidoscope_tavern/sofa/brown/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/left_corner
+  show:kaleidoscope_tavern/sofa/brown/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/brown/right_corner
+  show:kaleidoscope_tavern/sofa/green/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/single
+  show:kaleidoscope_tavern/sofa/green/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/left
+  show:kaleidoscope_tavern/sofa/green/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/right
+  show:kaleidoscope_tavern/sofa/green/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/middle
+  show:kaleidoscope_tavern/sofa/green/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/left_corner
+  show:kaleidoscope_tavern/sofa/green/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/green/right_corner
+  show:kaleidoscope_tavern/sofa/red/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/single
+  show:kaleidoscope_tavern/sofa/red/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/left
+  show:kaleidoscope_tavern/sofa/red/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/right
+  show:kaleidoscope_tavern/sofa/red/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/middle
+  show:kaleidoscope_tavern/sofa/red/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/left_corner
+  show:kaleidoscope_tavern/sofa/red/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/red/right_corner
+  show:kaleidoscope_tavern/sofa/black/single:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/single
+  show:kaleidoscope_tavern/sofa/black/left:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/left
+  show:kaleidoscope_tavern/sofa/black/right:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/right
+  show:kaleidoscope_tavern/sofa/black/middle:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/middle
+  show:kaleidoscope_tavern/sofa/black/left_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/left_corner
+  show:kaleidoscope_tavern/sofa/black/right_corner:
+    material: minecraft:paper
+    model: kaleidoscope_tavern:block/deco/sofa/black/right_corner

@@ -1,0 +1,123 @@
+{
+  "configuration/recipe/cocktail_ingredients.yml": {
+    "kaleidoscope_tavern:brandy": {
+      "color": 16733695,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:carignan": {
+      "color": 16733695,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:champagne": {
+      "color": 16733695,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:glowflower_brew": {
+      "color": 16777045,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:honey_wine": {
+      "color": 16755200,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:ice_wine": {
+      "color": 5592575,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:luminous_bride": {
+      "color": 16777045,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:madame_shexiang": {
+      "color": 16755200,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:miners_star": {
+      "color": 16755200,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:mother_snow": {
+      "color": 5592575,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:plum_wine": {
+      "color": 16733525,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:polaris_sweet_white": {
+      "color": 5592575,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:red_queen": {
+      "color": 16733525,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:riesling_dry_white": {
+      "color": 5635925,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:rum": {
+      "color": 16777215,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:sakura_wine": {
+      "color": 16733695,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:sauvignon_blanc_dry_white": {
+      "color": 5635925,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:sherry": {
+      "color": 5592575,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:sunset_glow": {
+      "color": 16755200,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:sweet_berry_wine": {
+      "color": 16733525,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:vodka": {
+      "color": 16777215,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:whiskey": {
+      "color": 16777215,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "kaleidoscope_tavern:wine": {
+      "color": 16733695,
+      "container": "kaleidoscope_tavern:empty_bottle",
+      "minimum_quality": 4
+    },
+    "minecraft:potion": {
+      "color": 16777215,
+      "container": "minecraft:glass_bottle"
+    }
+  }
+}

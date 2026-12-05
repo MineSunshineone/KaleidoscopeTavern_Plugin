@@ -1,0 +1,61 @@
+images:
+  kaleidoscope_tavern:status/kaleidoscope_tavern/ardent_heat:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/ardent_heat.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/bloody_mary:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/bloody_mary.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/grass_stealth:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/grass_stealth.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/high_heels:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/high_heels.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/long_reach:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/long_reach.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/shriek_attack:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/shriek_attack.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/slightly_tipsy:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/slightly_tipsy.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/tomb_raider:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/tomb_raider.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/upside_down:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/upside_down.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/vision:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/vision.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/xp_drain:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/xp_drain.png
+    height: 12
+    ascent: 10
+  kaleidoscope_tavern:status/kaleidoscope_tavern/zenith:
+    font: kaleidoscope_tavern:effects
+    file: kaleidoscope_tavern:mob_effect/zenith.png
+    height: 12
+    ascent: 10

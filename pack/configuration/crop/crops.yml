@@ -1,0 +1,1779 @@
+items:
+  kaleidoscope_tavern:grapevine:
+    material: minecraft:paper
+    data:
+      item_name: <!i><white>葡萄藤
+      lore:
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.1>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.2>
+        - <!i><gray><lang:tooltip.kaleidoscope_tavern.grapevine.3>
+    model: kaleidoscope_tavern:item/grapevine
+    behavior:
+      type: block_item
+      block: kaleidoscope_tavern:wild_grapevine
+    settings:
+      fuel_time: 200
+      compost_probability: 0.25
+blocks:
+  kaleidoscope_tavern:grapevine_trellis:
+    settings:
+      hardness: 0.8
+      resistance: 0.8
+      push_reaction: popped
+      item: kaleidoscope_tavern:grapevine
+      map_color: 13
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+      burnable: true
+      burn_chance: 0
+      fire_spread_chance: 0
+      instrument: guitar
+      use_shape_for_light_occlusion: false
+      tags:
+        - minecraft:climbable
+    behavior:
+      type: kaleidoscope_tavern:trellis
+      crop: kaleidoscope_tavern:grape_crop
+      chance: 0.25
+    states:
+      properties:
+        type:
+          type: string
+          values:
+            - single
+            - north_south
+            - east_west
+            - six_direction
+            - cross_north_south
+            - cross_east_west
+            - cross_up_down
+          default: single
+        waterlogged:
+          type: boolean
+          default: false
+        age:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3
+            yaw: 0
+        kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3
+            yaw: 0
+      variants:
+        age=0,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry
+        age=0,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry
+        age=0,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry
+        age=0,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=0,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry
+        age=0,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry
+        age=0,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/dry
+        age=0,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/wet
+          settings:
+            fluid_state: water
+        age=0,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry
+        age=0,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry
+        age=1,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry
+        age=1,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry
+        age=1,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=1,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry
+        age=1,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry
+        age=1,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/dry
+        age=1,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/wet
+          settings:
+            fluid_state: water
+        age=1,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry
+        age=1,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry
+        age=2,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry
+        age=2,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry
+        age=2,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=2,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry
+        age=2,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry
+        age=2,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/dry
+        age=2,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/wet
+          settings:
+            fluid_state: water
+        age=2,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry
+        age=2,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/dry
+        age=3,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/dry
+        age=3,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/dry
+        age=3,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=3,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/dry
+        age=3,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/dry
+        age=3,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/dry
+        age=3,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/wet
+          settings:
+            fluid_state: water
+        age=3,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/dry
+        age=3,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:trellis
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grapevine
+  kaleidoscope_tavern:grape_crop:
+    settings:
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      item: kaleidoscope_tavern:grape
+      map_color: 7
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.crop.plant
+        break: minecraft:block.crop.break
+    behavior:
+      type: kaleidoscope_tavern:grape_crop
+      fruit: kaleidoscope_tavern:grape
+      light_requirement: 0
+      bone_meal_age_bonus:
+        type: uniform
+        min: 1
+        max: 2
+      chance: 0.25
+    states:
+      properties:
+        age:
+          type: int
+          min: 0
+          max: 5
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/grape_crop/stage0:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage0
+        kaleidoscope_tavern:block/plant/grape_crop/stage1:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage1
+        kaleidoscope_tavern:block/plant/grape_crop/stage2:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage2
+        kaleidoscope_tavern:block/plant/grape_crop/stage3:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage3
+        kaleidoscope_tavern:block/plant/grape_crop/stage4:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage4
+        kaleidoscope_tavern:block/plant/grape_crop/stage5:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/grape_crop/stage5
+      variants:
+        age=0:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage0
+        age=1:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage1
+        age=2:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage2
+        age=3:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage3
+        age=4:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage4
+        age=5:
+          appearance: kaleidoscope_tavern:block/plant/grape_crop/stage5
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grape
+          functions:
+            - type: set_count
+              count:
+                type: uniform
+                min: 1
+                max: 2
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: random
+              value: 0.3
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:green_grape
+  kaleidoscope_tavern:ice_grapevine_trellis:
+    settings:
+      hardness: 0.8
+      resistance: 0.8
+      push_reaction: popped
+      item: kaleidoscope_tavern:grapevine
+      map_color: 13
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+      burnable: true
+      burn_chance: 0
+      fire_spread_chance: 0
+      instrument: guitar
+      use_shape_for_light_occlusion: false
+    behavior:
+      type: kaleidoscope_tavern:trellis
+      crop: kaleidoscope_tavern:ice_grape_crop
+      chance: 0.25
+      cold_below: 0.15
+      boosted_chance: 0.8
+    states:
+      properties:
+        type:
+          type: string
+          values:
+            - single
+            - north_south
+            - east_west
+            - six_direction
+            - cross_north_south
+            - cross_east_west
+            - cross_up_down
+          default: single
+        waterlogged:
+          type: boolean
+          default: false
+        age:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3
+            yaw: 0
+        kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3
+            yaw: 0
+      variants:
+        age=0,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry
+        age=0,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry
+        age=0,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry
+        age=0,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=0,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry
+        age=0,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry
+        age=0,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/dry
+        age=0,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/wet
+          settings:
+            fluid_state: water
+        age=0,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry
+        age=0,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry
+        age=1,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry
+        age=1,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry
+        age=1,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=1,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry
+        age=1,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry
+        age=1,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/dry
+        age=1,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/wet
+          settings:
+            fluid_state: water
+        age=1,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry
+        age=1,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry
+        age=2,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry
+        age=2,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry
+        age=2,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=2,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry
+        age=2,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry
+        age=2,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/dry
+        age=2,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/wet
+          settings:
+            fluid_state: water
+        age=2,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry
+        age=2,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/dry
+        age=3,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/dry
+        age=3,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/dry
+        age=3,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=3,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/dry
+        age=3,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/dry
+        age=3,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/dry
+        age=3,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/wet
+          settings:
+            fluid_state: water
+        age=3,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/dry
+        age=3,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:trellis
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grapevine
+  kaleidoscope_tavern:ice_grape_crop:
+    settings:
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      item: kaleidoscope_tavern:grape
+      map_color: 7
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.crop.plant
+        break: minecraft:block.crop.break
+    behavior:
+      type: kaleidoscope_tavern:grape_crop
+      fruit: kaleidoscope_tavern:ice_grape
+      light_requirement: 0
+      bone_meal_age_bonus:
+        type: uniform
+        min: 1
+        max: 2
+      chance: 0.25
+      cold_below: 0.15
+      boosted_chance: 0.8
+    states:
+      properties:
+        age:
+          type: int
+          min: 0
+          max: 5
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage0:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage0
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage1:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage1
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage2:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage2
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage3:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage3
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage4:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage4
+        kaleidoscope_tavern:block/plant/ice_grape_crop/stage5:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/ice_grape_crop/stage5
+      variants:
+        age=0:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage0
+        age=1:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage1
+        age=2:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage2
+        age=3:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage3
+        age=4:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage4
+        age=5:
+          appearance: kaleidoscope_tavern:block/plant/ice_grape_crop/stage5
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:ice_grape
+          functions:
+            - type: set_count
+              count:
+                type: uniform
+                min: 1
+                max: 2
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: random
+              value: 0.3
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:green_grape
+  kaleidoscope_tavern:gold_grapevine_trellis:
+    settings:
+      hardness: 0.8
+      resistance: 0.8
+      push_reaction: popped
+      item: kaleidoscope_tavern:grapevine
+      map_color: 13
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+      burnable: true
+      burn_chance: 0
+      fire_spread_chance: 0
+      instrument: guitar
+      use_shape_for_light_occlusion: false
+    behavior:
+      type: kaleidoscope_tavern:trellis
+      crop: kaleidoscope_tavern:gold_grape_crop
+      chance: 0.25
+      hot_above: 1.0
+      boosted_chance: 0.8
+    states:
+      properties:
+        type:
+          type: string
+          values:
+            - single
+            - north_south
+            - east_west
+            - six_direction
+            - cross_north_south
+            - cross_east_west
+            - cross_up_down
+          default: single
+        waterlogged:
+          type: boolean
+          default: false
+        age:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3
+            yaw: 0
+        kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3
+            yaw: 0
+      variants:
+        age=0,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry
+        age=0,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry
+        age=0,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry
+        age=0,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=0,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry
+        age=0,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=0,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry
+        age=0,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=0,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/dry
+        age=0,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/wet
+          settings:
+            fluid_state: water
+        age=0,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry
+        age=0,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry
+        age=1,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry
+        age=1,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry
+        age=1,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=1,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry
+        age=1,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=1,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry
+        age=1,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=1,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/dry
+        age=1,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/wet
+          settings:
+            fluid_state: water
+        age=1,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry
+        age=1,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry
+        age=2,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry
+        age=2,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry
+        age=2,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=2,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry
+        age=2,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=2,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry
+        age=2,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=2,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/dry
+        age=2,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/wet
+          settings:
+            fluid_state: water
+        age=2,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry
+        age=2,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/dry
+        age=3,type=cross_east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/dry
+        age=3,type=cross_north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=cross_up_down,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/dry
+        age=3,type=cross_up_down,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        age=3,type=east_west,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/dry
+        age=3,type=east_west,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet
+          settings:
+            fluid_state: water
+        age=3,type=north_south,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/dry
+        age=3,type=north_south,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet
+          settings:
+            fluid_state: water
+        age=3,type=single,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/dry
+        age=3,type=single,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/wet
+          settings:
+            fluid_state: water
+        age=3,type=six_direction,waterlogged=false:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/dry
+        age=3,type=six_direction,waterlogged=true:
+          appearance: kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:trellis
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grapevine
+  kaleidoscope_tavern:gold_grape_crop:
+    settings:
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      item: kaleidoscope_tavern:grape
+      map_color: 7
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.crop.plant
+        break: minecraft:block.crop.break
+    behavior:
+      type: kaleidoscope_tavern:grape_crop
+      fruit: kaleidoscope_tavern:gold_grape
+      light_requirement: 0
+      bone_meal_age_bonus:
+        type: uniform
+        min: 1
+        max: 2
+      chance: 0.25
+      hot_above: 1.0
+      boosted_chance: 0.8
+    states:
+      properties:
+        age:
+          type: int
+          min: 0
+          max: 5
+          default: 0
+      appearances:
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage0:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage0
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage1:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage1
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage2:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage2
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage3:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage3
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage4:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage4
+        kaleidoscope_tavern:block/plant/gold_grape_crop/stage5:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/gold_grape_crop/stage5
+      variants:
+        age=0:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage0
+        age=1:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage1
+        age=2:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage2
+        age=3:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage3
+        age=4:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage4
+        age=5:
+          appearance: kaleidoscope_tavern:block/plant/gold_grape_crop/stage5
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:gold_grape
+          functions:
+            - type: set_count
+              count:
+                type: uniform
+                min: 1
+                max: 2
+        - rolls: 1.0
+          conditions:
+            - type: match_block_property
+              properties:
+                age: 5
+            - type: random
+              value: 0.3
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:green_grape
+  kaleidoscope_tavern:trellis:
+    settings:
+      hardness: 0.8
+      resistance: 0.8
+      push_reaction: normal
+      item: kaleidoscope_tavern:trellis
+      map_color: 13
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.wood.place
+        break: minecraft:block.wood.break
+      burnable: true
+      burn_chance: 0
+      fire_spread_chance: 0
+      instrument: guitar
+      use_shape_for_light_occlusion: false
+    behavior:
+      type: kaleidoscope_tavern:trellis
+      planting:
+        - trellis: kaleidoscope_tavern:grapevine_trellis
+          ground_tags:
+            - kaleidoscope_tavern:can_grow_grape
+          ground_blocks: []
+        - trellis: kaleidoscope_tavern:ice_grapevine_trellis
+          ground_tags:
+            - minecraft:ice
+          ground_blocks:
+            - minecraft:snow_block
+        - trellis: kaleidoscope_tavern:gold_grapevine_trellis
+          ground_tags: []
+          ground_blocks:
+            - minecraft:netherrack
+            - minecraft:magma_block
+    states:
+      properties:
+        type:
+          type: string
+          values:
+            - single
+            - north_south
+            - east_west
+            - six_direction
+            - cross_north_south
+            - cross_east_west
+            - cross_up_down
+          default: single
+        waterlogged:
+          type: boolean
+          default: false
+        waxed:
+          type: boolean
+          default: false
+      appearances:
+        kaleidoscope_tavern:block/plant/trellis/cross_east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/cross_east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/cross_north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/cross_north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/cross_up_down/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/cross_up_down/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/east_west/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/east_west/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/east_west
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/north_south/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/north_south/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/north_south
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/single/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/single
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/single/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/single
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/six_direction/dry:
+          auto_state: note_block
+          model: kaleidoscope_tavern:block/plant/trellis_dry_carrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/six_direction
+            yaw: 0
+        kaleidoscope_tavern:block/plant/trellis/six_direction/wet:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_tavern/plant/trellis/six_direction
+            yaw: 0
+      variants:
+        type=cross_east_west,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_east_west/dry
+        type=cross_east_west,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_east_west/dry
+        type=cross_east_west,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        type=cross_east_west,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_east_west/wet
+          settings:
+            fluid_state: water
+        type=cross_north_south,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_north_south/dry
+        type=cross_north_south,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_north_south/dry
+        type=cross_north_south,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        type=cross_north_south,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_north_south/wet
+          settings:
+            fluid_state: water
+        type=cross_up_down,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_up_down/dry
+        type=cross_up_down,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_up_down/dry
+        type=cross_up_down,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        type=cross_up_down,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/cross_up_down/wet
+          settings:
+            fluid_state: water
+        type=east_west,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/east_west/dry
+        type=east_west,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/east_west/dry
+        type=east_west,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/east_west/wet
+          settings:
+            fluid_state: water
+        type=east_west,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/east_west/wet
+          settings:
+            fluid_state: water
+        type=north_south,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/north_south/dry
+        type=north_south,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/north_south/dry
+        type=north_south,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/north_south/wet
+          settings:
+            fluid_state: water
+        type=north_south,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/north_south/wet
+          settings:
+            fluid_state: water
+        type=single,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/single/dry
+        type=single,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/single/dry
+        type=single,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/single/wet
+          settings:
+            fluid_state: water
+        type=single,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/single/wet
+          settings:
+            fluid_state: water
+        type=six_direction,waterlogged=false,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/six_direction/dry
+        type=six_direction,waterlogged=false,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/six_direction/dry
+        type=six_direction,waterlogged=true,waxed=false:
+          appearance: kaleidoscope_tavern:block/plant/trellis/six_direction/wet
+          settings:
+            fluid_state: water
+        type=six_direction,waterlogged=true,waxed=true:
+          appearance: kaleidoscope_tavern:block/plant/trellis/six_direction/wet
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:trellis
+  kaleidoscope_tavern:wild_grapevine:
+    settings:
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      item: kaleidoscope_tavern:grapevine
+      map_color: 7
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.crop.plant
+        break: minecraft:block.crop.break
+      tags:
+        - minecraft:climbable
+    behavior:
+      type: kaleidoscope_tavern:wild_grapevine
+      head: kaleidoscope_tavern:wild_grapevine
+      body: kaleidoscope_tavern:wild_grapevine_plant
+      chance: 0.15
+    states:
+      properties:
+        age:
+          type: int
+          min: 0
+          max: 25
+          default: 0
+        sheared:
+          type: boolean
+          default: false
+      appearances:
+        kaleidoscope_tavern:block/plant/wild_grapevine:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/wild_grapevine
+      variants:
+        age=0,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=0,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=1,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=1,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=2,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=2,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=3,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=3,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=4,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=4,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=5,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=5,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=6,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=6,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=7,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=7,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=8,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=8,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=9,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=9,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=10,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=10,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=11,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=11,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=12,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=12,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=13,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=13,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=14,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=14,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=15,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=15,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=16,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=16,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=17,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=17,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=18,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=18,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=19,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=19,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=20,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=20,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=21,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=21,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=22,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=22,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=23,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=23,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=24,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=24,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=25,sheared=false:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+        age=25,sheared=true:
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grapevine
+  kaleidoscope_tavern:wild_grapevine_plant:
+    settings:
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      item: kaleidoscope_tavern:grapevine
+      map_color: 7
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        place: minecraft:block.crop.plant
+        break: minecraft:block.crop.break
+      tags:
+        - minecraft:climbable
+    behavior:
+      type: kaleidoscope_tavern:wild_grapevine
+      head: kaleidoscope_tavern:wild_grapevine
+      body: kaleidoscope_tavern:wild_grapevine_plant
+      chance: 0.15
+    states:
+      properties: {}
+      appearances:
+        kaleidoscope_tavern:block/plant/wild_grapevine_plant:
+          auto_state: tripwire
+          model: kaleidoscope_tavern:block/plant/wild_grapevine_plant
+      variants:
+        '':
+          appearance: kaleidoscope_tavern:block/plant/wild_grapevine_plant
+    loot:
+      pools:
+        - rolls: 1.0
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_tavern:grapevine
