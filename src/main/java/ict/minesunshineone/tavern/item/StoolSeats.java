@@ -27,13 +27,20 @@ public final class StoolSeats implements Listener,AutoCloseable {
     }
     public void destroy(BukkitSeat<?> seat) {
         var entity=seat.getSeatEntity();if(entity==null)return;
+        destroy(entity);
+    }
+    public void destroy(Entity entity) {
         var tracked=active.remove(entity.getUniqueId());if(tracked!=null)tracked.retired.run();remove(entity);
     }
     private static void remove(Entity entity) {
-        if(Bukkit.isOwnedByCurrentRegion(entity)){if(entity.isValid()||!entity.getPassengers().isEmpty())entity.remove();return;}
+        if(Bukkit.isOwnedByCurrentRegion(entity)){if(entity.isValid()||!entity.getPassengers().isEmpty())removeOwned(entity);return;}
         // CE remains enabled while its dependent addon is being disabled.
         var owner=Bukkit.getPluginManager().getPlugin("CraftEngine");
-        if(owner!=null&&owner.isEnabled())entity.getScheduler().run(owner,task->{if(entity.isValid())entity.remove();},null);
+        if(owner!=null&&owner.isEnabled())entity.getScheduler().run(owner,task->{if(entity.isValid())removeOwned(entity);},null);
+    }
+    private static void removeOwned(Entity entity) {
+        ict.minesunshineone.tavern.block.entity.WetSofaSeat.beforeRemove(entity);
+        entity.remove();
     }
     @EventHandler(priority=EventPriority.MONITOR) public void removed(EntityRemoveEvent event){var tracked=active.remove(event.getEntity().getUniqueId());if(tracked!=null)tracked.retired.run();}
     @Override public void close(){closed=true;for(var tracked:List.copyOf(active.values())){tracked.retired.run();remove(tracked.entity);}active.clear();}

@@ -22,6 +22,7 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     private final StoolSeats seats;
     private final SeatConfig config;
     private BukkitSeat<StoolController> seat;
+    private org.bukkit.entity.Entity wetSofaSeat;
     private final StoolBody body;
     private boolean loaded,removed,busy,occupied;
     private volatile boolean dirty=true;
@@ -32,7 +33,11 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     public boolean sit(Player player) {
         var actor=(org.bukkit.entity.Player)player.platformPlayer();
         if(busy||!valid()||!Bukkit.isOwnedByCurrentRegion(actor)||actor.getWorld()!=blockEntity.world.world().platformWorld())return false;
-        var existing=seat.getSeatEntity();
+        var existing=wetSofaSeat==null?seat.getSeatEntity():wetSofaSeat;
+        if(wetSofaSeat!=null) {
+            if(Bukkit.isOwnedByCurrentRegion(wetSofaSeat)&&wetSofaSeat.isValid()&&!wetSofaSeat.getPassengers().isEmpty())return false;
+            destroyWetSofaSeat();existing=null;
+        }
         if(existing!=null) {
             if(!Bukkit.isOwnedByCurrentRegion(existing)){var old=seat;seat=new BukkitSeat<>(this,config);seats.destroy(old);}
             else if(seat.isOccupied())return false;
@@ -41,12 +46,22 @@ public class StoolController extends BlockEntityController implements SeatOwner 
         int yaw=switch(facing){case EAST->90;case SOUTH->180;case WEST->270;default->0;};
         busy=true;
         try {
-            boolean mounted=seat.spawnSeat(player,new WorldPosition(blockEntity.world.world(),blockEntity.pos.x()+.5,blockEntity.pos.y(),blockEntity.pos.z()+.5,0,yaw));
-            if(!mounted)return false;
-            var entity=seat.getSeatEntity();
+            boolean nativeWet=this instanceof SofaController&&state.get(state.<Boolean>getProperty("waterlogged"))
+                    &&config.position().x==0&&config.position().z==0&&Float.compare(config.position().y,-.05f)==0
+                    &&!config.limitPlayerRotation()&&Float.isNaN(config.forcePlayerRotation());
+            org.bukkit.entity.Entity entity;
+            if(nativeWet) {
+                wetSofaSeat=WetSofaSeat.mount(actor,blockEntity.pos.x()+.5,blockEntity.pos.y(),blockEntity.pos.z()+.5,
+                        org.bukkit.Location.normalizeYaw(yaw+config.yRot()),config.position().y);
+                entity=wetSofaSeat;
+            } else {
+                boolean mounted=seat.spawnSeat(player,new WorldPosition(blockEntity.world.world(),blockEntity.pos.x()+.5,blockEntity.pos.y(),blockEntity.pos.z()+.5,0,yaw));
+                if(!mounted)return false;
+                entity=seat.getSeatEntity();
+            }
             if(!valid()||blockEntity.blockState!=state||entity==null||!Bukkit.isOwnedByCurrentRegion(entity)
                     ||!Bukkit.isOwnedByCurrentRegion(actor)||!entity.isValid()||actor.getVehicle()!=entity||!seats.track(entity,()->dirty=true)) {
-                seats.destroy(seat);return false;
+                if(nativeWet)destroyWetSofaSeat();else seats.destroy(seat);return false;
             }
             occupied=true;dirty=true;
         } finally {busy=false;}
@@ -73,6 +88,9 @@ public class StoolController extends BlockEntityController implements SeatOwner 
     @Override public void preBlockStateChange(ImmutableBlockState state){dirty=true;}
     @Override public void saveSeatEntityData(CompoundTag data){data.putString("type","kaleidoscope_tavern:stool");}
     @Override public void onLoad(){loaded=true;dirty=true;if(body!=null){body.display.activate();updateBody();}}
-    @Override public void onUnload(){loaded=false;occupied=false;seats.destroy(seat);if(body!=null)body.display.deactivate();}
+    private void destroyWetSofaSeat(){
+        var entity=wetSofaSeat;wetSofaSeat=null;if(entity!=null)seats.destroy(entity);
+    }
+    @Override public void onUnload(){loaded=false;occupied=false;destroyWetSofaSeat();seats.destroy(seat);if(body!=null)body.display.deactivate();}
     @Override public void onRemove(){removed=true;onUnload();}
 }
