@@ -40,11 +40,11 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
         @Override public void setExpToDrop(int amount){super.setExpToDrop(amount);explicitExperience=true;}
     }
     private final class Destruction {
-        final AbilityBreak event;final BlockState before;final Location origin;final BlockFace facing;final Rules rules;
+        final AbilityBreak event;final BlockState before;final World world;final int ox,oy,oz;final BlockFace facing;final Rules rules;final Location probe;
         BlockDestroyEvent nativeEvent;
         Object captureToken;final List<Object> drops=new ArrayList<>();boolean capturing;
-        Destruction(AbilityBreak event,BlockState before,Location origin,BlockFace facing,Rules rules){this.event=event;this.before=before;this.origin=origin;this.facing=facing;this.rules=rules;}
-        boolean valid(){return current(event.getPlayer(),origin,facing,rules)&&Bukkit.isOwnedByCurrentRegion(before.getLocation())&&before.getBlockData().equals(before.getBlock().getBlockData());}
+        Destruction(AbilityBreak event,BlockState before,World world,int ox,int oy,int oz,BlockFace facing,Rules rules,Location probe){this.event=event;this.before=before;this.world=world;this.ox=ox;this.oy=oy;this.oz=oz;this.facing=facing;this.rules=rules;this.probe=probe;}
+        boolean valid(){return current(event.getPlayer(),world,ox,oy,oz,facing,rules,probe)&&Bukkit.isOwnedByCurrentRegion(before.getWorld(),before.getX()>>4,before.getZ()>>4)&&before.getBlockData().equals(before.getBlock().getBlockData());}
     }
     private final AddonPlugin plugin;
     private final TavernEffects effects;
@@ -80,6 +80,7 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private Rules legacy(){return selectors(plugin.getConfig().getStringList("ardent-heat-breakable"));}
     static Rules selectors(List<String> values){var ids=new HashSet<Key>();var tags=new HashSet<Key>();for(String value:values){if(value==null||value.isBlank()||value.equals("#"))throw new IllegalArgumentException("Empty ardent heat selector");boolean tag=value.startsWith("#");(tag?tags:ids).add(Key.of(tag?value.substring(1):value));}return new Rules(Set.copyOf(ids),Set.copyOf(tags));}
     private boolean matches(Block block,Rules rules){
+        if(block.getType().isAir())return false;
         BlockData data=block.getBlockData();var custom=CraftEngineBlocks.getCustomBlockState(block);if(custom!=null&&custom.isEmpty())return false;
         Key id=custom==null?BlockStateUtils.getBlockOwnerIdFromData(data):custom.owner().value().id();if(rules.ids.contains(id))return true;
         for(Key tag:rules.tags)if(custom==null?BlockStateUtils.isTag(data,tag):custom.settings().tags().contains(tag))return true;return false;
@@ -97,9 +98,10 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private boolean isActiveFor(Player player){
         return !closed&&plugin.isEnabled()&&isOwnedAlive(player);
     }
-    private boolean current(Player player,Location origin,BlockFace facing,Rules rules){
+    private boolean current(Player player,World world,int ox,int oy,int oz,BlockFace facing,Rules rules,Location probe){
         if(!isActiveFor(player)||this.rules!=rules||CraftEngine.instance().isReloading()||!player.isOnline()||!player.isSprinting()||!effects.has(player.getUniqueId(),EFFECT))return false;
-        var point=player.getLocation();return point.getWorld()==origin.getWorld()&&point.getBlockX()==origin.getBlockX()&&point.getBlockY()==origin.getBlockY()&&point.getBlockZ()==origin.getBlockZ()&&player.getFacing()==facing;
+        player.getLocation(probe);
+        return probe.getWorld()==world&&probe.getBlockX()==ox&&probe.getBlockY()==oy&&probe.getBlockZ()==oz&&player.getFacing()==facing;
     }
     @EventHandler(priority=EventPriority.LOWEST) public void destroying(BlockDestroyEvent event){
         var frame=destruction.get();if(frame==null||frame.nativeEvent!=null||!event.getBlock().equals(frame.before.getBlock()))return;frame.nativeEvent=event;
@@ -115,8 +117,8 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
         if(!frame.valid()){event.setCancelled(true);return;}
         frame.captureToken=EffectCompatBridge.INSTANCE.beginCaptureDrops(frame.before.getWorld(),frame.drops);frame.capturing=true;
     }
-    private boolean breakBlock(Player player,World world,Block block,Location origin,BlockFace facing,Rules rules){
-        BlockState before=block.getState();var event=new AbilityBreak(block,player);var frame=new Destruction(event,before,origin,facing,rules);
+    private boolean breakBlock(Player player,World world,Block block,int ox,int oy,int oz,BlockFace facing,Rules rules,Location probe){
+        BlockState before=block.getState();var event=new AbilityBreak(block,player);var frame=new Destruction(event,before,world,ox,oy,oz,facing,rules,probe);
         if(!BukkitCraftEngine.instance().antiGriefProvider().test(player,Flag.BREAK,block.getLocation())||!frame.valid())return false;
         if(!event.callEvent()||!frame.valid())return false;
         var previous=destruction.get();boolean changed;destruction.set(frame);
@@ -132,15 +134,23 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
         if(!isActiveFor(player))return;
         try {
             if(player.isSprinting()&&!CraftEngine.instance().isReloading()){
-                Location origin=player.getLocation();BlockFace facing=player.getFacing();Rules rules=this.rules;
-                World world=origin.getWorld();
-                boolean broke=false;
+                Location probe=player.getLocation();
+                World world=probe.getWorld();
+                int ox=probe.getBlockX(),oy=probe.getBlockY(),oz=probe.getBlockZ();
+                BlockFace facing=player.getFacing();Rules rules=this.rules;
+                int minY=world.getMinHeight(),maxY=world.getMaxHeight();
+                boolean broke=false,recheck=false;
                 for(Offset offset:FRONT.get(facing)){
-                    if(!current(player,origin,facing,rules))break;
-                    int x=origin.getBlockX()+offset.x,y=origin.getBlockY()+offset.y,z=origin.getBlockZ()+offset.z;
-                    if(y<world.getMinHeight()||y>=world.getMaxHeight()||!world.isChunkLoaded(x>>4,z>>4)||!Bukkit.isOwnedByCurrentRegion(world,x>>4,z>>4))continue;
+                    if(recheck&&!current(player,world,ox,oy,oz,facing,rules,probe))break;
+                    recheck=false;
+                    int x=ox+offset.x,y=oy+offset.y,z=oz+offset.z;
+                    if(y<minY||y>=maxY||!world.isChunkLoaded(x>>4,z>>4)||!Bukkit.isOwnedByCurrentRegion(world,x>>4,z>>4))continue;
                     // A ticking Folia region owns its adjacent chunk buffer; keep guards for unloaded or retiring state.
-                    Block block=world.getBlockAt(x,y,z);if(matches(block,rules))broke|=breakBlock(player,world,block,origin,facing,rules);
+                    Block block=world.getBlockAt(x,y,z);
+                    if(matches(block,rules)){
+                        broke|=breakBlock(player,world,block,ox,oy,oz,facing,rules,probe);
+                        recheck=true;
+                    }
                 }
                 if(broke&&isOwnedAliveInWorld(player,world)){
                     EffectCompatBridge.INSTANCE.causeFoodExhaustion(player,1.2f);

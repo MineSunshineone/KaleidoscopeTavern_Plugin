@@ -18,6 +18,7 @@ public final class ShakerElement {
     private float renderedAge=Float.NaN;
     public ShakerElement(AddonPlugin plugin,BlockPos pos){this.plugin=plugin;display=new ItemDisplaySlots(plugin,pos,2,1);}
     public void reset(){renderedAge=Float.NaN;generation=Long.MIN_VALUE;}
+    public boolean isIdleUpToDate(){return renderedAge==ShakerPose.DURATION&&generation==plugin.contentGeneration()&&body!=null&&lid!=null;}
     public void render(float age){
         age=age<0||age>=ShakerPose.DURATION?ShakerPose.DURATION:age;
         if(generation!=plugin.contentGeneration()||body==null||lid==null){body=Item.byId(BODY);lid=Item.byId(LID);generation=plugin.contentGeneration();renderedAge=Float.NaN;}

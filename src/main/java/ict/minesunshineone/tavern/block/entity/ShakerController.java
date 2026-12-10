@@ -118,8 +118,9 @@ public final class ShakerController extends WorkstationController {
     public void suppressDrops(boolean suppress) { suppressDrops = suppress; }
     @Override public boolean begin() { return false; }
     @Override public void tick() {
+        if(animationStart==Long.MIN_VALUE&&model.isIdleUpToDate())return;
         if(delivering()||!sourceOwned())return;
-        long age=animationStart==Long.MIN_VALUE?-1:location().getWorld().getGameTime()-animationStart;model.render(age);
+        long age=animationStart==Long.MIN_VALUE?-1:((org.bukkit.World)blockEntity.world.world().platformWorld()).getGameTime()-animationStart;model.render(age);
         if(age>=ShakerPose.DURATION)animationStart=Long.MIN_VALUE;
     }
     @Override public void onRemove() {
