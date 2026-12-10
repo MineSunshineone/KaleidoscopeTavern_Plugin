@@ -71,6 +71,7 @@ public final class ItemLabels implements Listener {
         if(active()&&Objects.equals(player.getInventory().getItem(slot),original))player.getInventory().setItem(slot,fixed);
     }
     private void scan(Player player){if(!active()||!Bukkit.isOwnedByCurrentRegion(player))return;for(int i=0;i<player.getInventory().getSize();i++)slot(player,i);}
+    public static void clearTemplates(){TEMPLATES.clear();}
     public void start(){TEMPLATES.clear();Bukkit.getPluginManager().registerEvents(this,plugin);for(Player player:Bukkit.getOnlinePlayers())player.getScheduler().run(plugin,task->scan(player),null);}
     @EventHandler public void join(PlayerJoinEvent event){event.getPlayer().getScheduler().run(plugin,task->scan(event.getPlayer()),null);}
     @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){TEMPLATES.clear();for(Player player:Bukkit.getOnlinePlayers())player.getScheduler().run(plugin,task->scan(player),null);}

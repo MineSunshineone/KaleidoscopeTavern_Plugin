@@ -53,6 +53,7 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         try{
             // The active shaker already owns this action-bar channel for its timing marker.
             if(player.hasActiveItem()&&ShakerData.shaker(player.getActiveItem())){view.shown=false;view.last=Component.empty();return;}
+            if(!ShakerController.hasActive()){if(view.shown){player.sendActionBar(Component.empty());view.shown=false;view.last=Component.empty();view.ticks=0;}return;}
             Component next=player.isDead()||player.getGameMode()==GameMode.SPECTATOR||CraftEngine.instance().isReloading()?Component.empty():target(player);
             if(next==null)next=Component.empty();view.ticks+=5;
             if(!next.equals(view.last)||!next.equals(Component.empty())&&view.ticks>=20){player.sendActionBar(next);view.ticks=0;}

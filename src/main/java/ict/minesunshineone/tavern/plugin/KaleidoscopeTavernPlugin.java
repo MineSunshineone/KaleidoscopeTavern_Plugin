@@ -159,7 +159,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         net.momirealms.craftengine.core.entity.furniture.behavior.FurnitureBehaviors.register(Key.of("kaleidoscope_tavern:chalkboard"),(definition,section)->chalkboards.template(definition));
         net.momirealms.craftengine.core.loot.entry.LootEntryContainers.register(Key.of("kaleidoscope_tavern:chalkboard_group"),ict.minesunshineone.tavern.block.entity.Chalkboards.Drops::new);
         getServer().getPluginManager().registerEvents(chalkboards,this);
-        cabinetItems=new ict.minesunshineone.tavern.recipe.CabinetItems(this);CraftEngine.instance().packManager().registerConfigSectionParser(cabinetItems);
+        cabinetItems=new ict.minesunshineone.tavern.recipe.CabinetItems(this);registerManagedParser(cabinetItems);
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:bar_cabinet"),(block,section)->new ict.minesunshineone.tavern.block.behavior.BarCabinetBehavior(block,this,section));
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:cellar_cabinet"),(block,section)->new ict.minesunshineone.tavern.block.behavior.CellarCabinetBehavior(block,this,section));
         circularRackParticles=new ict.minesunshineone.tavern.block.entity.CircularRackParticles(this);getServer().getPluginManager().registerEvents(circularRackParticles,this);
@@ -193,7 +193,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(paintingClientShapes, this);
         shapeUnload=new net.kaleidoscope.lib.block.NativeShapeUnload(()->{if(lightMining!=null)lightMining.suspend();},cabinetNative::close,stoolNative::close,grapeShapes::close,paintingShapes::close);
         grapeWorldgen = new ict.minesunshineone.tavern.worldgen.WildVineWorldgen(this);
-        CraftEngine.instance().packManager().registerConfigSectionParser(grapeWorldgen);
+        registerManagedParser(grapeWorldgen);
         getServer().getPluginManager().registerEvents(grapeWorldgen, this);
         grapeWorldgen.install();
         BlockBehaviors.register(Key.of("kaleidoscope_tavern:string_lights"), (block, section) -> new ict.minesunshineone.tavern.block.behavior.StringLightsBehavior(block));
@@ -225,11 +225,11 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         cocktailIngredients = new CocktailIngredients(this);
         pressingRecipes = new PressingRecipes(this);
         tapSources = new TapSources(this);
-        CraftEngine.instance().packManager().registerConfigSectionParser(barrelRecipes);
-        CraftEngine.instance().packManager().registerConfigSectionParser(barrelFluids);
-        CraftEngine.instance().packManager().registerConfigSectionParser(cocktailIngredients);
-        CraftEngine.instance().packManager().registerConfigSectionParser(pressingRecipes);
-        CraftEngine.instance().packManager().registerConfigSectionParser(tapSources);
+        registerManagedParser(barrelRecipes);
+        registerManagedParser(barrelFluids);
+        registerManagedParser(cocktailIngredients);
+        registerManagedParser(pressingRecipes);
+        registerManagedParser(tapSources);
         drinkTooltips=new DrinkTooltips(this);
         shakerListener = new ShakerListener(this);
         drinkReturns = new ict.minesunshineone.tavern.item.DrinkReturns(this);
@@ -249,6 +249,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
              var clientPaintings=paintingClientShapes;var effectSystems=effects;var npcDrinkBridge=npcDrinks;var shaker=shakerListener;var bottleActions=bottleDispenser;var pressingActions=pressingTubDispenser;var shakerHud=shakerOverlay;var projectiles=molotovs;var vines=grapeShapes;var worldgen=grapeWorldgen;
              var items=cabinetItems;var worn=wornLights;var chalk=chalkboards;var tips=drinkTooltips;var mining=lightMining;var incense=incenseParticles;var text=textBoards) {
             try{connectionUpdates.forEach(behavior->behavior.clearPending(false));}finally{connectionUpdates.clear();}
+            ict.minesunshineone.tavern.compat.ItemLabels.clearTemplates();
             // Every scope must close even when an earlier native reset fails.
         } finally {super.onDisable();}
     }

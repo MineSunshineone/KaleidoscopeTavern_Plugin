@@ -24,6 +24,9 @@ import java.util.*;
 
 /** A placed shaker is a three-slot filling vessel; shaking is performed while held. */
 public final class ShakerController extends WorkstationController {
+    private static final java.util.concurrent.atomic.AtomicInteger ACTIVE = new java.util.concurrent.atomic.AtomicInteger();
+    public static boolean hasActive() { return ACTIVE.get() > 0; }
+    private boolean tracked;
     private boolean suppressDrops;
     private final ShakerElement model;
     private long animationStart=Long.MIN_VALUE;
@@ -39,8 +42,8 @@ public final class ShakerController extends WorkstationController {
         if(ingredientHint==null||hintGeneration!=generation){ingredientHint=ict.minesunshineone.tavern.item.ShakerOverlay.ingredients(inputs,tavern().cocktailIngredients());hintGeneration=generation;}
         return ingredientHint;
     }
-    @Override public void onLoad(){ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
-    @Override public void onUnload(){ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
+    @Override public void onLoad(){if(!tracked){tracked=true;ACTIVE.incrementAndGet();}ingredientHint=null;animationStart=Long.MIN_VALUE;model.display.activate();model.reset();tick();}
+    @Override public void onUnload(){if(tracked){tracked=false;ACTIVE.decrementAndGet();}ingredientHint=null;model.display.deactivate();animationStart=Long.MIN_VALUE;}
     private Location location() { return new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
     @Override public void loadCustomDataFromItem(Item item) {
@@ -128,7 +131,7 @@ public final class ShakerController extends WorkstationController {
             location.getWorld().dropItem(location, shaker);
             for (ItemStack extra : outputs) location.getWorld().dropItem(location, extra);
             inputs.clear(); outputs.clear(); pending = null;
-        } finally { model.display.deactivate(); }
+        } finally { if(tracked){tracked=false;ACTIVE.decrementAndGet();} model.display.deactivate(); }
     }
     @Override protected void saveProcess(CompoundTag data) { data.putBoolean("shaker_native", true); }
     @Override protected void loadProcess(CompoundTag data) {

@@ -86,7 +86,11 @@ public final class WornStringLights implements Listener, AutoCloseable {
                 Bukkit.getRegionScheduler().execute(this.plugin, world, x, z, () -> {
                     if (this.closed || !world.isChunkLoaded(x, z)) return;
                     for (Entity entity : world.getChunkAt(x, z).getEntities()) {
-                        if (entity instanceof LivingEntity living && Bukkit.isOwnedByCurrentRegion(living)) watch(living);
+                        if (entity instanceof LivingEntity living && humanoid(living) && Bukkit.isOwnedByCurrentRegion(living)) {
+                            var equipment = living.getEquipment();
+                            var chest = equipment == null ? null : equipment.getChestplate();
+                            if (chest != null && !chest.isEmpty()) watch(living);
+                        }
                     }
                 });
             }
@@ -241,7 +245,12 @@ public final class WornStringLights implements Listener, AutoCloseable {
     }
 
     @EventHandler public void added(EntityAddToWorldEvent event) {
-        if (event.getEntity() instanceof LivingEntity actor) actor.getScheduler().run(this.plugin, task -> watch(actor), null);
+        if (!(event.getEntity() instanceof Player || event.getEntity() instanceof ArmorStand)) return;
+        LivingEntity actor = (LivingEntity) event.getEntity();
+        var equipment = actor.getEquipment();
+        var chest = equipment == null ? null : equipment.getChestplate();
+        if (chest == null || chest.isEmpty()) return;
+        actor.getScheduler().run(this.plugin, task -> watch(actor), null);
     }
 
     @EventHandler public void removed(EntityRemoveFromWorldEvent event) {

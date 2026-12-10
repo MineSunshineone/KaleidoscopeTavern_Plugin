@@ -128,6 +128,7 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  */
 public final class TavernItemCompat implements ItemCompatBridge {
     public static final String KEY_MOLOTOV_HIT = "tavern:molotov_hit";
+    public static final String KEY_MOLOTOV_MARKER = "tavern:molotov_marker";
     public static final String KEY_NPC_BEGIN = "tavern:npc_drink_begin";
     public static final String KEY_NPC_PRESERVE = "tavern:npc_drink_preserve";
     public static final String KEY_SHAKER_TICK = "tavern:shaker_use_tick";
@@ -397,6 +398,8 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public AutoCloseable installMolotovHit(Consumer<org.bukkit.entity.Projectile> onHit) {
         Class<?> snowballClass = EntityClassResolver.snowball();
         ClassLoader serverLoader = snowballClass.getClassLoader();
+        NamespacedKey markerKey = new NamespacedKey("kaleidoscope_tavern", "molotov_projectile");
+        NativeHookInstaller.bind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
         NativeHookInstaller.bind(serverLoader, KEY_MOLOTOV_HIT, onHit);
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -424,10 +427,12 @@ public final class TavernItemCompat implements ItemCompatBridge {
         if (failure.get() != null || !transformed.get()) {
             transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_HIT, onHit);
+            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
             throw new IllegalStateException("Native molotov hit advice failed", failure.get());
         }
         return () -> {
             NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_HIT, onHit);
+            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
             if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
                 throw new IllegalStateException("Could not restore native snowball hit methods");
             }
@@ -1075,11 +1080,14 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public static final class MolotovDamageAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         public static boolean enter(@Advice.This Object entity) {
+            Object marker = NativeHookRegistry.get(KEY_MOLOTOV_MARKER);
+            if (!(marker instanceof NamespacedKey key)) {
+                return false;
+            }
             Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
             return bukkit instanceof org.bukkit.entity.Projectile projectile
                     && !projectile.getPersistentDataContainer().isEmpty()
-                    && projectile.getPersistentDataContainer().has(
-                    new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE);
+                    && projectile.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
         }
     }
 
@@ -1088,11 +1096,14 @@ public final class TavernItemCompat implements ItemCompatBridge {
         @SuppressWarnings("unchecked")
         public static void exit(@Advice.This Object entity) {
             try {
+                Object marker = NativeHookRegistry.get(KEY_MOLOTOV_MARKER);
+                if (!(marker instanceof NamespacedKey key)) {
+                    return;
+                }
                 Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
                 if (!(bukkit instanceof org.bukkit.entity.Projectile projectile)
                         || projectile.getPersistentDataContainer().isEmpty()
-                        || !projectile.getPersistentDataContainer().has(
-                        new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE)) {
+                        || !projectile.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) {
                     return;
                 }
                 Object handler = NativeHookRegistry.get(KEY_MOLOTOV_HIT);

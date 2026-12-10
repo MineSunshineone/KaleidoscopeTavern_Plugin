@@ -1,7 +1,9 @@
 package ict.minesunshineone.tavern.compat;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import java.lang.reflect.Method;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,7 +32,9 @@ public final class ClientTickCompat {
         try {
             Class<? extends Event> eventClass = (Class<? extends Event>)
                     Class.forName("io.papermc.paper.event.packet.ClientTickEndEvent");
-            Method getPlayer = eventClass.getMethod("getPlayer");
+            MethodHandle getPlayer = MethodHandles.publicLookup()
+                    .unreflect(eventClass.getMethod("getPlayer"))
+                    .asType(MethodType.methodType(Player.class, Object.class));
             Listener listener = new Listener() { };
             Bukkit.getPluginManager().registerEvent(
                     eventClass,
@@ -41,11 +45,14 @@ public final class ClientTickCompat {
                             return;
                         }
                         try {
-                            Object player = getPlayer.invoke(event);
-                            if (player instanceof Player online) {
+                            Player online = (Player) getPlayer.invokeExact((Object) event);
+                            if (online != null) {
                                 onTick.accept(online);
                             }
-                        } catch (ReflectiveOperationException error) {
+                        } catch (Throwable error) {
+                            if (error instanceof Error err) {
+                                throw err;
+                            }
                             throw new IllegalStateException("Cannot dispatch ClientTickEndEvent", error);
                         }
                     },
@@ -53,7 +60,7 @@ public final class ClientTickCompat {
                     false
             );
             return () -> HandlerList.unregisterAll(listener);
-        } catch (ClassNotFoundException | NoSuchMethodException legacy1211) {
+        } catch (ClassNotFoundException | NoSuchMethodException | IllegalAccessException legacy1211) {
             return new LegacyTicker(plugin, onTick);
         }
     }
