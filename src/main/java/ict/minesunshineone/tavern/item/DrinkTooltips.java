@@ -68,7 +68,7 @@ public final class DrinkTooltips implements NetworkItemProcessor,Listener,AutoCl
         for(var effect:effects)if(effect.probability()>=1){
             var type=effect.id().startsWith("minecraft:")?PotionEffectType.getByKey(org.bukkit.NamespacedKey.fromString(effect.id())):null;
             var bonuses=new ArrayList<EffectTooltipText.Bonus>();
-            if(type!=null)type.getEffectAttributes().forEach((attribute,modifier)->bonuses.add(new EffectTooltipText.Bonus(attribute.translationKey(),type.getAttributeModifierAmount(attribute,effect.amplifier()),modifier.getOperation().ordinal())));
+            if(type!=null)type.getEffectAttributes().forEach((attribute,modifier)->bonuses.add(new EffectTooltipText.Bonus(((net.kyori.adventure.translation.Translatable)attribute).translationKey(),type.getAttributeModifierAmount(attribute,effect.amplifier()),modifier.getOperation().ordinal())));
             else switch(effect.id()){
                 case "kaleidoscope_tavern:high_heels"->bonuses.add(new EffectTooltipText.Bonus("attribute.name.step_height",TavernEffects.HIGH_HEELS_HEIGHT*(effect.amplifier()+1),0));
                 case "kaleidoscope_tavern:long_reach"->{double amount=TavernEffects.LONG_REACH_DISTANCE*(effect.amplifier()+1);bonuses.add(new EffectTooltipText.Bonus("attribute.name.block_interaction_range",amount,0));bonuses.add(new EffectTooltipText.Bonus("attribute.name.entity_interaction_range",amount,0));}
