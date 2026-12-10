@@ -4,6 +4,13 @@ import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import io.papermc.paper.threadedregions.RegionizedWorldData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
@@ -19,13 +26,13 @@ import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.*;
 import org.bukkit.block.*;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.damage.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.*;
-import java.lang.reflect.*;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -35,21 +42,7 @@ import java.util.function.Consumer;
 public final class ArdentHeat extends RetainingSectionParser implements Listener,AutoCloseable {
     public static final String EFFECT="kaleidoscope_tavern:ardent_heat";
     private static final NamespacedKey COLLISIONS=Objects.requireNonNull(NamespacedKey.fromString("kaleidoscope_tavern:ardent_heat_collision_count"));
-    private static final class Native {
-        static final Method DESTROY,WORLD_DATA,DROPS,EXHAUST,ARMOR,EMPTY,DAMAGEABLE,DAMAGE,RANDOM,NEXT_INT;
-        static final Constructor<?> POSITION;
-        static final Field CAPTURE;
-        static final Object[] SLOTS;
-        static {try {
-            Class<?> level=Class.forName("net.minecraft.world.level.Level"),pos=Class.forName("net.minecraft.core.BlockPos"),entity=Class.forName("net.minecraft.world.entity.Entity"),living=Class.forName("net.minecraft.world.entity.LivingEntity"),player=Class.forName("net.minecraft.world.entity.player.Player"),stack=Class.forName("net.minecraft.world.item.ItemStack"),slot=Class.forName("net.minecraft.world.entity.EquipmentSlot"),data=Class.forName("io.papermc.paper.threadedregions.RegionizedWorldData");
-            POSITION=pos.getConstructor(int.class,int.class,int.class);DESTROY=level.getMethod("destroyBlock",pos,boolean.class,entity,int.class);
-            WORLD_DATA=level.getMethod("getCurrentWorldData");CAPTURE=data.getField("captureDrops");
-            DROPS=Class.forName("org.bukkit.craftbukkit.event.CraftEventFactory").getMethod("handleBlockDropItemEvent",Block.class,BlockState.class,Class.forName("net.minecraft.server.level.ServerPlayer"),List.class);
-            EXHAUST=player.getMethod("causeFoodExhaustion",float.class);ARMOR=living.getMethod("getItemBySlot",slot);EMPTY=stack.getMethod("isEmpty");DAMAGEABLE=stack.getMethod("isDamageableItem");DAMAGE=stack.getMethod("hurtAndBreak",int.class,living,slot);
-            RANDOM=level.getMethod("getRandom");NEXT_INT=Class.forName("net.minecraft.util.RandomSource").getMethod("nextInt",int.class);
-            SLOTS=new Object[]{slot.getField("HEAD").get(null),slot.getField("CHEST").get(null),slot.getField("LEGS").get(null),slot.getField("FEET").get(null)};
-        }catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-    }
+    private static final EquipmentSlot[] ARMOR_SLOTS={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
     record Rules(Set<Key> ids,Set<Key> tags){ }
     record Offset(int x,int y,int z){ }
     private static final class AbilityBreak extends BlockBreakEvent {
@@ -60,7 +53,7 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private final class Destruction {
         final AbilityBreak event;final BlockState before;final Location origin;final BlockFace facing;final Rules rules;
         BlockDestroyEvent nativeEvent;
-        Object worldData,parent;final List<Object> drops=new ArrayList<>();boolean capturing;
+        RegionizedWorldData worldData;List<ItemEntity> parent;final List<ItemEntity> drops=new ArrayList<>();boolean capturing;
         Destruction(AbilityBreak event,BlockState before,Location origin,BlockFace facing,Rules rules){this.event=event;this.before=before;this.origin=origin;this.facing=facing;this.rules=rules;}
         boolean valid(){return current(event.getPlayer(),origin,facing,rules)&&Bukkit.isOwnedByCurrentRegion(before.getLocation())&&before.getBlockData().equals(before.getBlock().getBlockData());}
     }
@@ -76,7 +69,7 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private volatile boolean closed;
 
     ArdentHeat(AddonPlugin plugin,TavernEffects effects){
-        this.plugin=plugin;this.effects=effects;if(Native.DESTROY.getReturnType()!=boolean.class||Native.WORLD_DATA.getReturnType()!=Native.CAPTURE.getDeclaringClass()||Native.DAMAGE.getReturnType()!=void.class)throw new IllegalStateException("Native ardent heat signatures changed");
+        this.plugin=plugin;this.effects=effects;
         rules=legacy();CraftEngine.instance().packManager().registerConfigSectionParser(this);
         try{Bukkit.getPluginManager().registerEvents(this,plugin);respawn=new NativePlayerRespawn(getClass().getClassLoader(),this::respawned);}
         catch(RuntimeException|Error failure){HandlerList.unregisterAll(this);CraftEngine.instance().packManager().unregisterConfigSectionParser(this);throw failure;}
@@ -106,8 +99,17 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     private static final Map<BlockFace,List<Offset>> FRONT=Map.of(BlockFace.NORTH,front(BlockFace.NORTH),BlockFace.SOUTH,front(BlockFace.SOUTH),BlockFace.WEST,front(BlockFace.WEST),BlockFace.EAST,front(BlockFace.EAST));
     static boolean hungry(int food,float saturation){return food<=0&&saturation<=.01f;}
     static int nextCollision(int previous){return (Math.floorMod(previous,5)+1)%5;}
+    private boolean isOwnedAlive(Player player){
+        return Bukkit.isOwnedByCurrentRegion(player)&&player.isValid()&&!player.isDead();
+    }
+    private boolean isOwnedAliveInWorld(Player player,World world){
+        return isOwnedAlive(player)&&player.getWorld()==world;
+    }
+    private boolean isActiveFor(Player player){
+        return !closed&&plugin.isEnabled()&&isOwnedAlive(player);
+    }
     private boolean current(Player player,Location origin,BlockFace facing,Rules rules){
-        if(closed||this.rules!=rules||!plugin.isEnabled()||CraftEngine.instance().isReloading()||!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid()||player.isDead()||!player.isOnline()||!player.isSprinting()||!effects.has(player.getUniqueId(),EFFECT))return false;
+        if(!isActiveFor(player)||this.rules!=rules||CraftEngine.instance().isReloading()||!player.isOnline()||!player.isSprinting()||!effects.has(player.getUniqueId(),EFFECT))return false;
         var point=player.getLocation();return point.getWorld()==origin.getWorld()&&point.getBlockX()==origin.getBlockX()&&point.getBlockY()==origin.getBlockY()&&point.getBlockZ()==origin.getBlockZ()&&player.getFacing()==facing;
     }
     @EventHandler(priority=EventPriority.LOWEST) public void destroying(BlockDestroyEvent event){
@@ -122,27 +124,29 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void captureDestruction(BlockDestroyEvent event){
         var frame=destruction.get();if(frame==null||frame.nativeEvent!=event)return;
         if(!frame.valid()){event.setCancelled(true);return;}
-        try{frame.parent=Native.CAPTURE.get(frame.worldData);Native.CAPTURE.set(frame.worldData,frame.drops);frame.capturing=true;}
-        catch(IllegalAccessException error){event.setCancelled(true);throw new IllegalStateException("Cannot capture ardent heat drops",error);}
+        frame.parent=frame.worldData.captureDrops;frame.worldData.captureDrops=frame.drops;frame.capturing=true;
     }
-    private boolean breakBlock(Player player,Object actor,Object level,Block block,Location origin,BlockFace facing,Rules rules)throws ReflectiveOperationException {
+    private boolean breakBlock(Player player,ServerPlayer actor,Level level,Block block,Location origin,BlockFace facing,Rules rules){
         BlockState before=block.getState();var event=new AbilityBreak(block,player);var frame=new Destruction(event,before,origin,facing,rules);
         if(!BukkitCraftEngine.instance().antiGriefProvider().test(player,Flag.BREAK,block.getLocation())||!frame.valid())return false;
         if(!event.callEvent()||!frame.valid())return false;
-        frame.worldData=Native.WORLD_DATA.invoke(level);var previous=destruction.get();boolean changed;destruction.set(frame);
-        try{changed=(boolean)Native.DESTROY.invoke(level,Native.POSITION.newInstance(block.getX(),block.getY(),block.getZ()),event.isDropItems(),actor,512);}
-        finally{if(previous==null)destruction.remove();else destruction.set(previous);if(frame.capturing)Native.CAPTURE.set(frame.worldData,frame.parent);}
+        frame.worldData=level.getCurrentWorldData();var previous=destruction.get();boolean changed;destruction.set(frame);
+        try{changed=level.destroyBlock(new BlockPos(block.getX(),block.getY(),block.getZ()),event.isDropItems(),actor,512);}
+        finally{if(previous==null)destruction.remove();else destruction.set(previous);if(frame.capturing)frame.worldData.captureDrops=frame.parent;}
         // Use CraftBukkit's capture pipeline so drop cancellation and ItemSpawnEvent retain their normal ordering.
-        if(changed&&event.isDropItems())Native.DROPS.invoke(null,block,before,actor,frame.drops);
+        if(changed&&event.isDropItems())CraftEventFactory.handleBlockDropItemEvent(block,before,actor,frame.drops);
         return changed;
     }
     void tick(Player player,int remaining){
         if(closed||!Bukkit.isOwnedByCurrentRegion(player))return;
         if(remaining<=1)hunger(player);
-        if(closed||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid()||player.isDead())return;
+        if(!isActiveFor(player))return;
         try {
             if(player.isSprinting()&&!CraftEngine.instance().isReloading()){
-                Location origin=player.getLocation();BlockFace facing=player.getFacing();Rules rules=this.rules;Object actor=CraftEntityProxy.INSTANCE.getEntity(player),level=CraftWorldProxy.INSTANCE.getWorld(origin.getWorld());boolean broke=false;
+                Location origin=player.getLocation();BlockFace facing=player.getFacing();Rules rules=this.rules;
+                ServerPlayer actor=(ServerPlayer)CraftEntityProxy.INSTANCE.getEntity(player);
+                Level level=(Level)CraftWorldProxy.INSTANCE.getWorld(origin.getWorld());
+                boolean broke=false;
                 for(Offset offset:FRONT.get(facing)){
                     if(!current(player,origin,facing,rules))break;
                     int x=origin.getBlockX()+offset.x,y=origin.getBlockY()+offset.y,z=origin.getBlockZ()+offset.z;World world=origin.getWorld();
@@ -150,20 +154,21 @@ public final class ArdentHeat extends RetainingSectionParser implements Listener
                     // A ticking Folia region owns its adjacent chunk buffer; keep guards for unloaded or retiring state.
                     Block block=world.getBlockAt(x,y,z);if(matches(block,rules))broke|=breakBlock(player,actor,level,block,origin,facing,rules);
                 }
-                if(broke&&Bukkit.isOwnedByCurrentRegion(player)&&player.isValid()&&!player.isDead()&&player.getWorld()==origin.getWorld()){
-                    Native.EXHAUST.invoke(actor,1.2f);
-                    if(Bukkit.isOwnedByCurrentRegion(player)&&player.isValid()&&!player.isDead()&&player.getWorld()==origin.getWorld())wear(player,actor,level);
+                if(broke&&isOwnedAliveInWorld(player,origin.getWorld())){
+                    actor.causeFoodExhaustion(1.2f);
+                    if(isOwnedAliveInWorld(player,origin.getWorld()))wear(player,actor,level);
                 }
             }
-        }catch(ReflectiveOperationException|RuntimeException error){if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Ardent heat update failed",error);}
-        finally{if(!closed&&plugin.isEnabled()&&Bukkit.isOwnedByCurrentRegion(player)&&player.isValid()&&!player.isDead()&&effects.has(player.getUniqueId(),EFFECT)&&hungry(player.getFoodLevel(),player.getSaturation())){effects.endArdentHeat(player);if(remaining>1)hunger(player);}}
+        }catch(RuntimeException error){if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Ardent heat update failed",error);}
+        finally{if(isActiveFor(player)&&effects.has(player.getUniqueId(),EFFECT)&&hungry(player.getFoodLevel(),player.getSaturation())){effects.endArdentHeat(player);if(remaining>1)hunger(player);}}
     }
     private static void hunger(Player player){player.addPotionEffect(new PotionEffect(PotionEffectType.HUNGER,600,0));}
-    private static void wear(Player player,Object actor,Object level)throws ReflectiveOperationException {
-        var slots=new ArrayList<Object>(4);for(Object slot:Native.SLOTS)if(!(boolean)Native.EMPTY.invoke(Native.ARMOR.invoke(actor,slot)))slots.add(slot);
+    private static void wear(Player player,ServerPlayer actor,Level level){
+        var slots=new ArrayList<EquipmentSlot>(4);for(EquipmentSlot slot:ARMOR_SLOTS)if(!actor.getItemBySlot(slot).isEmpty())slots.add(slot);
         if(!slots.isEmpty()){
-            Object selected=slots.get((int)Native.NEXT_INT.invoke(Native.RANDOM.invoke(level),slots.size())),armor=Native.ARMOR.invoke(actor,selected);
-            if((boolean)Native.DAMAGEABLE.invoke(armor))Native.DAMAGE.invoke(armor,1,actor,selected);
+            EquipmentSlot selected=slots.get(level.getRandom().nextInt(slots.size()));
+            ItemStack armor=actor.getItemBySlot(selected);
+            if(armor.isDamageableItem())armor.hurtAndBreak(1,actor,selected);
         }else{
             var data=player.getPersistentDataContainer();int count=nextCollision(data.getOrDefault(COLLISIONS,PersistentDataType.INTEGER,0));data.set(COLLISIONS,PersistentDataType.INTEGER,count);
             if(count==0)player.damage(1,DamageSource.builder(DamageType.GENERIC).build());

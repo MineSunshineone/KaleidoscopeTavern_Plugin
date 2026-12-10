@@ -12,11 +12,11 @@ import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import org.bukkit.*;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
-import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,13 +26,6 @@ import java.util.function.Consumer;
 /** Offer the worn copy first; a cancelled spawn must never damage or remove the original weapon. */
 final class TombRaider extends RetainingSectionParser implements Listener,AutoCloseable {
     static final String EFFECT="kaleidoscope_tavern:tomb_raider";
-    private static final class Native {
-        static final Method RANDOM,FLOAT,COPY,DAMAGEABLE,MAX_DAMAGE,SET_DAMAGE,BUKKIT_COPY;
-        static{try{
-            Class<?> living=Class.forName("net.minecraft.world.entity.LivingEntity"),stack=Class.forName("net.minecraft.world.item.ItemStack"),craft=Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack");
-            RANDOM=living.getMethod("getRandom");FLOAT=Class.forName("net.minecraft.util.RandomSource").getMethod("nextFloat");COPY=craft.getMethod("asNMSCopy",ItemStack.class);DAMAGEABLE=stack.getMethod("isDamageableItem");MAX_DAMAGE=stack.getMethod("getMaxDamage");SET_DAMAGE=stack.getMethod("setDamageValue",int.class);BUKKIT_COPY=craft.getMethod("asBukkitCopy",Class.forName("net.minecraft.world.item.ItemInstance"));
-        }catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-    }
     record Selectors(Set<Key> ids,List<NamespacedKey> tags){ }
     private record Rules(Selectors selectors,Set<EntityType> tagged){ }
     private final AddonPlugin plugin;
@@ -45,7 +38,7 @@ final class TombRaider extends RetainingSectionParser implements Listener,AutoCl
     private boolean failed;
     private volatile boolean closed;
     TombRaider(AddonPlugin plugin,TavernEffects effects){
-        this.plugin=plugin;this.effects=effects;if(Native.FLOAT.getReturnType()!=float.class||Native.SET_DAMAGE.getReturnType()!=void.class)throw new IllegalStateException("Native disarm signatures changed");rules=new Rules(selectors(List.of()),Set.of());
+        this.plugin=plugin;this.effects=effects;rules=new Rules(selectors(List.of()),Set.of());
         try{rules=resolve(selectors(plugin.getConfig().getStringList("tomb-raider-disarmable")));}catch(IllegalArgumentException error){plugin.getLogger().warning("Invalid legacy tomb raider rules; awaiting a valid CE profile: "+error.getMessage());}
         CraftEngine.instance().packManager().registerConfigSectionParser(this);
         try{Bukkit.getPluginManager().registerEvents(this,plugin);}catch(RuntimeException|Error failure){HandlerList.unregisterAll(this);CraftEngine.instance().packManager().unregisterConfigSectionParser(this);throw failure;}
@@ -73,17 +66,18 @@ final class TombRaider extends RetainingSectionParser implements Listener,AutoCl
         Rules rules=this.rules;boolean entered=false;
         try{
             if(!matches(target,rules)||!(entered=active.add(target.getUniqueId())))return;
-            if(!succeeds((float)Native.FLOAT.invoke(Native.RANDOM.invoke(CraftEntityProxy.INSTANCE.getEntity(target)))))return;
+            if(!succeeds(((net.minecraft.world.entity.LivingEntity)CraftEntityProxy.INSTANCE.getEntity(target)).getRandom().nextFloat()))return;
             var equipment=target.getEquipment();if(equipment==null)return;int selected=target instanceof Player player?player.getInventory().getHeldItemSlot():-1;var original=equipment.getItemInMainHand().clone();if(original.isEmpty())return;
-            Object nativeCopy=Native.COPY.invoke(null,original);if((boolean)Native.DAMAGEABLE.invoke(nativeCopy))Native.SET_DAMAGE.invoke(nativeCopy,(int)Native.MAX_DAMAGE.invoke(nativeCopy)-1);
-            var worn=(ItemStack)Native.BUKKIT_COPY.invoke(null,nativeCopy);var origin=target.getLocation();var offered=new Item[1];boolean committed=false;
+            net.minecraft.world.item.ItemStack nativeCopy=CraftItemStack.asNMSCopy(original);
+            if(nativeCopy.isDamageableItem())nativeCopy.setDamageValue(nativeCopy.getMaxDamage()-1);
+            ItemStack worn=CraftItemStack.asBukkitCopy(nativeCopy);var origin=target.getLocation();var offered=new Item[1];boolean committed=false;
             try{
                 offered[0]=origin.getWorld().dropItem(origin,worn,item->{offered[0]=item;item.setPickupDelay(40);});
                 if(!ict.minesunshineone.kaleidoscope.util.PreparedEntityOutput.matches(offered[0],worn)||!ready(event,target,origin,rules)||!original.equals(equipment.getItemInMainHand())||target instanceof Player player&&selected!=player.getInventory().getHeldItemSlot())return;
                 try{equipment.setItemInMainHand(ItemStack.empty());committed=true;}
                 catch(RuntimeException failure){if(Bukkit.isOwnedByCurrentRegion(target)&&equipment.getItemInMainHand().isEmpty())committed=true;throw failure;}
             }finally{if(!committed&&offered[0]!=null)remove(offered[0]);}
-        }catch(ReflectiveOperationException|RuntimeException error){if(!closed&&reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Tomb raider disarm failed",error);}
+        }catch(RuntimeException error){if(!closed&&reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Tomb raider disarm failed",error);}
         finally{if(entered)active.remove(target.getUniqueId());}
     }
     private void remove(Item offered){

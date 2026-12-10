@@ -23,18 +23,11 @@ final class PowderSnowPhysicsPatch implements AutoCloseable {
     private boolean closed;
 
     PowderSnowPhysicsPatch() {
-        String speedType;
-        try {
-            Class<?> snow = Class.forName("net.minecraft.world.level.block.PowderSnowBlock");
-            boolean walkMethod = java.util.Arrays.stream(snow.getDeclaredMethods()).anyMatch(method -> method.getName().equals("canEntityWalkOnPowderSnow") && method.getParameterCount() == 1 && method.getReturnType() == boolean.class);
-            if (!walkMethod) throw new IllegalStateException("Powder snow collision method is unavailable on this server");
-            speedType = null;
-            for (String name : new String[]{"net.minecraft.world.entity.Entity", "net.minecraft.world.entity.LivingEntity"}) {
-                Class<?> type = Class.forName(name);
-                if (java.util.Arrays.stream(type.getDeclaredMethods()).anyMatch(method -> method.getName().equals("getBlockSpeedFactor") && method.getParameterCount() == 0 && method.getReturnType() == float.class)) speedType = name;
-            }
-            if (speedType == null) throw new IllegalStateException("Block speed method is unavailable on this server");
-        } catch (ClassNotFoundException error) { throw new IllegalStateException("Server snow implementation is unavailable", error); }
+        String speedType = null;
+        for (Class<?> type : new Class<?>[]{net.minecraft.world.entity.Entity.class, net.minecraft.world.entity.LivingEntity.class}) {
+            if (java.util.Arrays.stream(type.getDeclaredMethods()).anyMatch(method -> method.getName().equals("getBlockSpeedFactor") && method.getParameterCount() == 0 && method.getReturnType() == float.class)) speedType = type.getName();
+        }
+        if (speedType == null) throw new IllegalStateException("Block speed method is unavailable on this server");
         Instrumentation agent;try{agent=ByteBuddyAgent.getInstrumentation();}catch(IllegalStateException missing){agent=ByteBuddyAgent.install();}instrumentation=agent;
         AtomicReference<Throwable> failure = new AtomicReference<>();var changed=new AtomicInteger();
         transformer = new AgentBuilder.Default(new ByteBuddy().with(TypeValidation.DISABLED)).disableClassFormatChanges()
@@ -58,22 +51,27 @@ final class PowderSnowPhysicsPatch implements AutoCloseable {
 
     public static final class WalkAdvice {
         @Advice.OnMethodExit(suppress = Throwable.class)
-        public static void exit(@Advice.Argument(0) Object entity, @Advice.Return(readOnly = false) boolean result) throws ReflectiveOperationException {
-            if (result) return;
-            Object bukkit = entity.getClass().getMethod("getBukkitEntity").invoke(entity);
+        public static void exit(@Advice.Argument(0) Object entity, @Advice.Return(readOnly = false) boolean result) {
+            if (result || !(entity instanceof net.minecraft.world.entity.LivingEntity)) return;
+            org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
             // Advice is inlined into the server loader; it cannot reference this plugin's static fields.
             if (bukkit instanceof LivingEntity living && Bukkit.isOwnedByCurrentRegion(living)) {
-                result = living.getPersistentDataContainer().getOrDefault(new NamespacedKey("kaleidoscope_addons", "tundra_walk"), PersistentDataType.BYTE, (byte) 0) == 1;
+                var pdc = living.getPersistentDataContainer();
+                if (!pdc.isEmpty()) {
+                    result = pdc.getOrDefault(new NamespacedKey("kaleidoscope_addons", "tundra_walk"), PersistentDataType.BYTE, (byte) 0) == 1;
+                }
             }
         }
     }
 
     public static final class SpeedAdvice {
         @Advice.OnMethodExit(suppress = Throwable.class)
-        public static void exit(@Advice.This Object entity, @Advice.Return(readOnly = false) float result) throws ReflectiveOperationException {
-            Object bukkit = entity.getClass().getMethod("getBukkitEntity").invoke(entity);
+        public static void exit(@Advice.This Object entity, @Advice.Return(readOnly = false) float result) {
+            if (!(entity instanceof net.minecraft.world.entity.LivingEntity) || entity instanceof net.minecraft.world.entity.player.Player) return;
+            org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
             if (!(bukkit instanceof LivingEntity living) || bukkit instanceof Player || !Bukkit.isOwnedByCurrentRegion(living)) return;
-            if (living.getPersistentDataContainer().getOrDefault(new NamespacedKey("kaleidoscope_addons", "tundra_walk"), PersistentDataType.BYTE, (byte) 0) != 1) return;
+            var pdc = living.getPersistentDataContainer();
+            if (pdc.isEmpty() || pdc.getOrDefault(new NamespacedKey("kaleidoscope_addons", "tundra_walk"), PersistentDataType.BYTE, (byte) 0) != 1) return;
             Material ground = living.getLocation().subtract(0, 0.5000001, 0).getBlock().getType();
             if (ground == Material.SNOW || ground == Material.SNOW_BLOCK || ground == Material.POWDER_SNOW || ground == Material.ICE
                     || ground == Material.PACKED_ICE || ground == Material.FROSTED_ICE || ground == Material.BLUE_ICE) {

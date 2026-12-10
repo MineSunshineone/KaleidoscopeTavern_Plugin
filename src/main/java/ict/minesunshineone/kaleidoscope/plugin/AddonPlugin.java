@@ -41,6 +41,7 @@ public abstract class AddonPlugin extends JavaPlugin implements TabCompleter {
     public final java.util.function.BiConsumer<org.bukkit.entity.LivingEntity, ItemStack> ictNestedFoodHandler() { return isEnabled() ? nestedFood : null; }
     public final java.util.function.Function<org.bukkit.entity.LivingEntity, AutoCloseable> ictNativeConsumptionNesting() { return nativeConsumption == null ? null : nativeConsumption.nativeNesting(); }
     public final java.util.function.BiFunction<org.bukkit.entity.LivingEntity, ItemStack, Boolean> ictNativeConsumptionGate() { return nativeConsumption == null ? null : nativeConsumption.nativeGate(); }
+    public final java.util.function.BiFunction<org.bukkit.entity.LivingEntity, ItemStack, Object> ictNativeConsumptionEnter() { return nativeConsumption == null ? null : nativeConsumption.nativeEnter(); }
     public final java.util.function.Function<org.bukkit.entity.LivingEntity, Map<String, Integer>> ictEffectDurations() {
         return !isEnabled() || effects() == null ? null : actor -> {
             Map<String, Integer> snapshot = new HashMap<>(effects().durations(actor));

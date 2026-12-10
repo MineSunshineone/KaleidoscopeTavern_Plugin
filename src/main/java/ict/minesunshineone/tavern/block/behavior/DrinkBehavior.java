@@ -24,15 +24,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 public final class DrinkBehavior extends WaterloggedBlockBehavior implements EntityBlock {
-    private static final class ProjectileAccess {
-        static final java.lang.reflect.Method MAY_INTERACT;
-        static {
-            try {
-                MAY_INTERACT = Class.forName("net.minecraft.world.entity.projectile.Projectile").getMethod("mayInteract",
-                        Class.forName("net.minecraft.server.level.ServerLevel"), Class.forName("net.minecraft.core.BlockPos"));
-            } catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
-        }
-    }
     private final KaleidoscopeTavernPlugin plugin;
     public final int maxCount;
     public final boolean bottled;
@@ -77,9 +68,7 @@ public final class DrinkBehavior extends WaterloggedBlockBehavior implements Ent
     @Override public void onProjectileHit(Object block, Object[] args) {
         if (!plugin.isEnabled()) return;
         var pos = LocationUtils.fromBlockPos(BlockHitResultProxy.INSTANCE.getBlockPos(args[2]));
-        try {
-            if (!(boolean) ProjectileAccess.MAY_INTERACT.invoke(args[3], args[0], LocationUtils.toBlockPos(pos))) return;
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot check native projectile block interaction", error); }
+        if (!((net.minecraft.world.entity.projectile.Projectile) args[3]).mayInteract((net.minecraft.server.level.ServerLevel) args[0], new net.minecraft.core.BlockPos(pos.x(), pos.y(), pos.z()))) return;
         var world = LevelProxy.INSTANCE.getWorld(args[0]);
         var projectile = (org.bukkit.entity.Projectile) EntityProxy.INSTANCE.getBukkitEntity(args[3]);
         DrinkEvents.shatter(plugin, projectile, world.getBlockAt(pos.x(), pos.y(), pos.z()));

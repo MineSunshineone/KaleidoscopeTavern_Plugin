@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
 import ict.minesunshineone.kaleidoscope.effect.EffectTooltipText;
+import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
 
 import com.google.gson.*;
 import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
@@ -104,7 +105,7 @@ public final class DrinkTooltips implements NetworkItemProcessor,Listener,AutoCl
     private void report(Throwable error){if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Cannot project a drink tooltip; original item/previous definitions retained",error);}
     private void refresh(org.bukkit.plugin.Plugin owner){
         if(owner==null||!owner.isEnabled())return;
-        for(var player:Bukkit.getOnlinePlayers())try{player.getScheduler().run(owner,task->{if(owner.isEnabled()&&Bukkit.getPlayer(player.getUniqueId())==player)player.updateInventory();},null);}catch(org.bukkit.plugin.IllegalPluginAccessException ignored){ }
+        for(var player:Bukkit.getOnlinePlayers())SafeScheduling.safeSchedule(player,owner,()->{if(owner.isEnabled()&&Bukkit.getPlayer(player.getUniqueId())==player)player.updateInventory();});
     }
     @Override public void close(){
         closed=true;definitions=Map.of();

@@ -22,12 +22,6 @@ public final class NativeMolotovHitBridge implements AutoCloseable {
     private final ResettableClassFileTransformer transformer;
     public NativeMolotovHitBridge() {
         String name = "net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball";
-        try {
-            Class<?> snowball = Class.forName(name);
-            snowball.getDeclaredMethod("onHit", Class.forName("net.minecraft.world.phys.HitResult"));
-            snowball.getDeclaredMethod("onHitEntity", Class.forName("net.minecraft.world.phys.EntityHitResult"));
-            Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity");
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Native molotov carrier API is unavailable", error); }
         Instrumentation agent;
         try { agent = ByteBuddyAgent.getInstrumentation(); }
         catch (IllegalStateException unavailable) { agent = ByteBuddyAgent.install(); }
@@ -53,11 +47,9 @@ public final class NativeMolotovHitBridge implements AutoCloseable {
     public static final class DamageAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         public static boolean enter(@Advice.This Object entity) {
-            try {
-                Object bukkit = Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity").invoke(entity);
-                return bukkit instanceof Projectile projectile && projectile.getPersistentDataContainer().has(
-                        new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE);
-            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot inspect molotov carrier", error); }
+            org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
+            return bukkit instanceof Projectile projectile && !projectile.getPersistentDataContainer().isEmpty()
+                    && projectile.getPersistentDataContainer().has(new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE);
         }
     }
     public static final class HitAdvice {
@@ -65,9 +57,9 @@ public final class NativeMolotovHitBridge implements AutoCloseable {
         @SuppressWarnings("unchecked")
         public static void exit(@Advice.This Object entity) {
             try {
-                Object bukkit = Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity").invoke(entity);
-                if (!(bukkit instanceof Projectile projectile) || !projectile.getPersistentDataContainer().has(
-                        new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE)) return;
+                org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
+                if (!(bukkit instanceof Projectile projectile) || projectile.getPersistentDataContainer().isEmpty()
+                        || !projectile.getPersistentDataContainer().has(new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), PersistentDataType.BYTE)) return;
                 var plugin = Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");
                 if (plugin == null || !plugin.isEnabled() || !plugin.getClass().getName().equals("ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin")) return;
                 Object handler = plugin.getClass().getMethod("ictMolotovHitHandler").invoke(plugin);

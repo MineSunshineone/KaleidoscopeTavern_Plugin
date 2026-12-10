@@ -1361,7 +1361,7 @@ blocks:
     settings:
       hardness: 0.8
       resistance: 0.8
-      push_reaction: normal
+      push_reaction: push_pull
       item: kaleidoscope_tavern:trellis
       map_color: 13
       is_suffocating: false

@@ -2,6 +2,9 @@ package ict.minesunshineone.tavern.item;
 
 import ict.minesunshineone.kaleidoscope.util.Items;
 import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.LivingEntity;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
@@ -36,13 +39,11 @@ public final class ShakerListener implements Listener,AutoCloseable {
     }
     private final KaleidoscopeTavernPlugin plugin;
     private final long activation;
-    private final Object customData;
-    private final java.lang.reflect.Method releaseUsingItem;
     private final java.util.function.BiConsumer<Player,Object> nativeUseTick=this::nativeTick;
     private final ConcurrentMap<UUID,Use> uses=new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicBoolean repairReported=new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean closed;
-    public ShakerListener(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;activation=plugin.activation();try{customData=Class.forName("net.minecraft.core.component.DataComponents").getField("CUSTOM_DATA").get(null);releaseUsingItem=Class.forName("net.minecraft.world.entity.LivingEntity").getMethod("releaseUsingItem");}catch(ReflectiveOperationException error){throw new IllegalStateException("Native shaker data/use API is unavailable",error);}repairOnline();}
+    public ShakerListener(KaleidoscopeTavernPlugin plugin){this.plugin=plugin;activation=plugin.activation();repairOnline();}
     public java.util.function.BiConsumer<Player,Object> nativeUseTick(){return enabled()&&!uses.isEmpty()?nativeUseTick:null;}
     private boolean enabled(){return !closed&&plugin.isEnabled()&&plugin.activation()==activation;}
     private void repairSlot(Player player,int slot){
@@ -62,7 +63,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
         var stack=event.getNewItemStack();if(enabled()&&ShakerData.shaker(stack)&&(ShakerData.legacyLore(stack)||stack.getData(DataComponentTypes.CONSUMABLE)!=null&&stack.getData(DataComponentTypes.CONSUMABLE).animation()==ItemUseAnimation.DRINK))event.getPlayer().getScheduler().run(plugin,task->repairSlot(event.getPlayer(),event.getSlot()),null);
     }
     private static String token(ItemStack item){return item==null||item.isEmpty()||!item.getPersistentDataContainer().has(TOKEN,PersistentDataType.STRING)?null:item.getPersistentDataContainer().get(TOKEN,PersistentDataType.STRING);}
-    private Object data(ItemStack item){return ItemStackUtils.wrap(item).getExactComponent(customData);}
+    private Object data(ItemStack item){return ItemStackUtils.wrap(item).getExactComponent(DataComponents.CUSTOM_DATA);}
     private boolean current(Use use){
         if(!enabled()||uses.get(use.id)!=use||!Bukkit.isOwnedByCurrentRegion(use.actor)||!use.actor.isValid()||!use.actor.getWorld().getUID().equals(use.world))return false;
         Player online=Bukkit.getPlayer(use.id);if(online!=null&&online!=use.actor)return false;
@@ -108,15 +109,15 @@ public final class ShakerListener implements Listener,AutoCloseable {
         try{
             if(!current(use)){stop(use);return;}
             if(actor.getActiveItemRemainingTime()%10==0&&!actor.isSilent())actor.getWorld().playSound(actor.getLocation(),"kaleidoscope_tavern:item.shaker.shaking",SoundCategory.PLAYERS,.75f+ThreadLocalRandom.current().nextFloat()*.2f,.8f+ThreadLocalRandom.current().nextFloat()*.2f);
-            if(actor.getActiveItemUsedTime()>110)releaseUsingItem.invoke(net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity(actor));
-        }catch(ReflectiveOperationException|RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Native shaker use aborted; original contents retained",error);}stop(use);}
+            if(actor.getActiveItemUsedTime()>110)((LivingEntity)net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity(actor)).releaseUsingItem();
+        }catch(RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Native shaker use aborted; original contents retained",error);}stop(use);}
     }
     public static final class TickAdvice {
         @net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes","unchecked"}) public static void enter(@net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.This Object stack,@net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.Argument(1) Object nativeActor)throws ReflectiveOperationException{
             if(nativeActor==null)return;org.bukkit.plugin.Plugin owner=Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");if(owner==null||!owner.isEnabled())return;
             Object callback=owner.getClass().getMethod("ictShakerUseTick").invoke(owner);if(!(callback instanceof java.util.function.BiConsumer tick))return;
-            Object actor=Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity").invoke(nativeActor);if(actor instanceof Player player)tick.accept(player,stack);
+            org.bukkit.entity.Entity actor=((net.minecraft.world.entity.Entity)nativeActor).getBukkitEntity();if(actor instanceof Player player)tick.accept(player,stack);
         }
     }
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -161,6 +162,6 @@ public final class ShakerListener implements Listener,AutoCloseable {
         if(!Bukkit.isOwnedByCurrentRegion(player))return;for(int slot=0;slot<player.getInventory().getSize();slot++){var item=player.getInventory().getItem(slot);if(use.token.equals(token(item)))item.editPersistentDataContainer(tags->tags.remove(TOKEN));}
         if(use.shown&&plugin.activation()==activation&&Bukkit.getPluginManager().getPlugin(plugin.getName())==plugin&&!uses.containsKey(use.id))player.sendActionBar(Component.empty());
     }
-    private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else{var owner=Bukkit.getPluginManager().getPlugin("CraftEngine");if(owner!=null&&owner.isEnabled())try{use.actor.getScheduler().run(owner,task->repair(use.actor,use),null);}catch(org.bukkit.plugin.IllegalPluginAccessException ignored){/* Stale use tokens are removed before the next use. */}}}
+    private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else SafeScheduling.safeSchedule(use.actor,Bukkit.getPluginManager().getPlugin("CraftEngine"),()->repair(use.actor,use));}
     @Override public void close(){List<Use> retiring;synchronized(uses){if(closed)return;closed=true;retiring=List.copyOf(uses.values());}for(var use:retiring)stop(use);}
 }

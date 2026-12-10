@@ -16,9 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Open blocks pulse on source world time; cross-region targets use the existing owned entity visitor. */
 public final class IncenseController extends BlockEntityController {
     private static final class Native {
-        static final Class<?> LIVING=type();
         static final Tag<EntityType> UNDEAD=Objects.requireNonNull(Bukkit.getTag(Tag.REGISTRY_ENTITY_TYPES,NamespacedKey.minecraft("undead"),EntityType.class),"Missing vanilla undead tag");
-        private static Class<?> type(){try{return Class.forName("net.minecraft.world.entity.LivingEntity");}catch(ClassNotFoundException error){throw new ExceptionInInitializerError(error);}}
     }
     private final KaleidoscopeTavernPlugin plugin;
     private final IncenseParticles particles;
@@ -29,7 +27,7 @@ public final class IncenseController extends BlockEntityController {
     private volatile long revision;
     private long previous=Long.MIN_VALUE;
     public IncenseController(BlockEntity entity,KaleidoscopeTavernPlugin plugin,IncenseParticles particles,Particle large,double offset,double range){super(entity);this.plugin=plugin;this.particles=particles;this.large=large;this.offset=offset;this.range=range;}
-    public static void validate(){Objects.requireNonNull(Native.LIVING);Objects.requireNonNull(Native.UNDEAD);}
+    public static void validate(){Objects.requireNonNull(Native.UNDEAD);}
     private World world(){return (World)blockEntity.world.world().platformWorld();}
     private boolean owned(){return loaded&&particles.active()&&blockEntity.world!=null&&blockEntity.isValid()&&!CraftEngine.instance().isReloading()&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity;}
     private boolean live(long version,long generation,long activation){return loaded&&open&&revision==version&&particles.active()&&plugin.contentGeneration()==generation&&plugin.activation()==activation&&!CraftEngine.instance().isReloading();}
@@ -44,7 +42,7 @@ public final class IncenseController extends BlockEntityController {
         long version=revision,generation=plugin.contentGeneration(),activation=plugin.activation();World world=world();var pos=blockEntity.pos;var area=IncenseRules.area(pos.x(),pos.y(),pos.z());
         try{
             var magic=DamageSource.builder(DamageType.MAGIC).build();
-            EffectEntities.visit(plugin,new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),area,Native.LIVING,LivingEntity.class,()->live(version,generation,activation),target->{
+            EffectEntities.visit(plugin,new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),area,net.minecraft.world.entity.LivingEntity.class,LivingEntity.class,()->live(version,generation,activation),target->{
                 if(target.isDead()||!Native.UNDEAD.isTagged(target.getType()))return;
                 target.damage(1,magic);
                 if(live(version,generation,activation)&&Bukkit.isOwnedByCurrentRegion(target)&&target.isValid()&&!target.isDead()&&target.getWorld()==world&&area.overlaps(target.getBoundingBox())&&target instanceof ZombieVillager zombie&&zombie.getHealth()<=1)zombie.setConversionTime(IncenseRules.CURE_TICKS);

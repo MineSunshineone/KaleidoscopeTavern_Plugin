@@ -1,5 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
+import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
 import ict.minesunshineone.tavern.block.entity.StringLightsController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
@@ -117,8 +118,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
         if(event.furniture().controller.get(StringLightsController.class,0)==null)return;
         var active=nativeBreak.get();if(active!=null&&active.matches(event.player(),event.furniture()))return;
         var id=event.player().getUniqueId();approvals.put(id,event);
-        try{var task=event.player().getScheduler().run(plugin,tick->approvals.remove(id,event),()->approvals.remove(id,event));if(task==null)approvals.remove(id,event);}
-        catch(org.bukkit.plugin.IllegalPluginAccessException disabled){approvals.remove(id,event);}
+        if(!SafeScheduling.safeSchedule(event.player(),plugin,()->approvals.remove(id,event),()->approvals.remove(id,event)))approvals.remove(id,event);
     }
     private boolean begin(Player player,Furniture value,FurnitureBreakEvent approved){
         Resources definitions=resources;
@@ -145,12 +145,29 @@ public final class StringLightMining implements Listener,AutoCloseable {
         })){endOwner(use,true);return false;}
         use.task=player.getScheduler().runAtFixedRate(plugin,task->tick(use),()->retired(use),1,1);if(use.task==null){retired(use);return false;}return true;
     }
+    private boolean isSessionValid(Use use){
+        var player=use.viewer.player;
+        if(closed||!plugin.isEnabled()||!playing(use.viewer)||use.clientBlocks!=use.viewer.user.clientCustomBlockEnabled())return false;
+        if(!player.isOnline()||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=use.world)return false;
+        if(plugin.contentGeneration()!=use.generation||plugin.activation()!=use.activation||CraftEngine.instance().isReloading())return false;
+        if(!use.controller.owned()||!use.furniture.isValid()||use.furniture.placement()!=use.placement||!use.controller.anchor().equals(use.anchor))return false;
+        return use.world.isChunkLoaded(use.point.x()>>4,use.point.z()>>4);
+    }
+    private boolean canBreakLight(Player player,Location anchor,StringLightsController controller,BukkitFurniture furniture){
+        if(closed||!plugin.isEnabled()||CraftEngine.instance().isReloading())return false;
+        if(!controller.owned()||!furniture.isValid()||!controller.anchor().equals(anchor))return false;
+        return Bukkit.isOwnedByCurrentRegion(player)&&player.getWorld()==anchor.getWorld();
+    }
     private void tick(Use use){
         try{
-        if(use.ended){endOwner(use,true);return;}var player=use.viewer.player;boolean valid=!closed&&plugin.isEnabled()&&playing(use.viewer)&&use.clientBlocks==use.viewer.user.clientCustomBlockEnabled()&&player.isOnline()&&Bukkit.isOwnedByCurrentRegion(player)&&player.getWorld()==use.world&&plugin.contentGeneration()==use.generation&&plugin.activation()==use.activation&&!CraftEngine.instance().isReloading();
-        valid=valid&&use.controller.owned()&&use.furniture.isValid()&&use.furniture.placement()==use.placement&&use.controller.anchor().equals(use.anchor)&&use.world.isChunkLoaded(use.point.x()>>4,use.point.z()>>4);
-        if(valid){var state=CraftEngineBlocks.getCustomBlockState(use.anchor.getBlock());valid=state!=null&&state.customBlockState().minecraftState()==use.rawState&&use.viewer.user.canInteractPoint(new net.momirealms.craftengine.core.world.Vec3d(use.point.x()+.5,use.point.y()+.5,use.point.z()+.5),1);use.targetAlive=state!=null&&StringLightRules.light(state.owner().value().id().asString());}
-        if(!valid){endOwner(use,true);return;}
+            if(use.ended){endOwner(use,true);return;}
+            boolean valid=isSessionValid(use);
+            if(valid){
+                var state=CraftEngineBlocks.getCustomBlockState(use.anchor.getBlock());
+                valid=state!=null&&state.customBlockState().minecraftState()==use.rawState&&use.viewer.user.canInteractPoint(new net.momirealms.craftengine.core.world.Vec3d(use.point.x()+.5,use.point.y()+.5,use.point.z()+.5),1);
+                use.targetAlive=state!=null&&StringLightRules.light(state.owner().value().id().asString());
+            }
+            if(!valid){endOwner(use,true);return;}
             Object at=target.invokeExact((Object)use.viewer.user);boolean mining=use.viewer.user.isMiningBlock();if(!use.state.observe(use.world.getGameTime(),valid,mining,use.point.equals(at))){endOwner(use,true);return;}
         }catch(Throwable error){report(error);endOwner(use,true);}
     }
@@ -158,7 +175,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void nativeBreaking(BlockBreakEvent event){
         var anchor=event.getBlock().getLocation();var controller=StringLightsController.at(anchor);if(controller==null)return;
         var player=event.getPlayer();var furniture=(BukkitFurniture)controller.furniture();
-        if(closed||!plugin.isEnabled()||!ready()||CraftEngine.instance().isReloading()||!controller.owned()||!furniture.isValid()||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=anchor.getWorld()){event.setCancelled(true);return;}
+        if(!ready()||!canBreakLight(player,anchor,controller,furniture)){event.setCancelled(true);return;}
         var use=current(player,anchor);if(use!=null&&!use.dropAllowed)event.setDropItems(false);
         var approved=nativeBreak.get();if(approved!=null&&approved.matches(player,furniture)){event.setDropItems(event.isDropItems()&&approved.drops);return;}
         var before=CraftEngineBlocks.getCustomBlockState(event.getBlock());var call=new BreakCall(player,furniture,event.isDropItems());nativeBreak.set(call);
@@ -171,7 +188,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
                     .withOptionalParameter(DirectContextParameters.ITEM_IN_HAND,ItemUtils.emptyToNull(hand)).withParameter(DirectContextParameters.POSITION,furniture.position())
                     .withParameter(DirectContextParameters.EVENT,Cancellable.of(forwarded::isCancelled,forwarded::setCancelled)).build()),furniture.config.eventFunctions(EventTrigger.FURNITURE_BREAK));
             }
-            if(forwarded.isCancelled()||closed||!plugin.isEnabled()||CraftEngine.instance().isReloading()||!controller.owned()||!furniture.isValid()||!controller.anchor().equals(anchor)||!Bukkit.isOwnedByCurrentRegion(player)||player.getWorld()!=anchor.getWorld()||CraftEngineBlocks.getCustomBlockState(event.getBlock())!=before)event.setCancelled(true);
+            if(forwarded.isCancelled()||!canBreakLight(player,anchor,controller,furniture)||CraftEngineBlocks.getCustomBlockState(event.getBlock())!=before)event.setCancelled(true);
             event.setDropItems(event.isDropItems()&&forwarded.dropItems());
         }catch(RuntimeException|LinkageError error){event.setCancelled(true);throw error;}
         finally{if(approved==null)nativeBreak.remove();else nativeBreak.set(approved);}
@@ -213,7 +230,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
     private void stop(Use use){
         var player=use.viewer.player;
         if(!Bukkit.isOwnedByCurrentRegion(player)){
-            var owner=BukkitCraftEngine.instance().javaPlugin();if(owner.isEnabled())try{player.getScheduler().run(owner,task->stop(use),null);}catch(org.bukkit.plugin.IllegalPluginAccessException ignored){ }return;
+            SafeScheduling.safeSchedule(player,BukkitCraftEngine.instance().javaPlugin(),()->stop(use));return;
         }
         if((use.viewer.use==null||use.viewer.use==use)&&player.getWorld()==use.world)try{if(use.point.equals((Object)target.invokeExact((Object)use.viewer.user)))use.viewer.user.stopMiningBlock();}catch(Throwable error){report(error);}
     }

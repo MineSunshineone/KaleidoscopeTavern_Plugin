@@ -26,12 +26,8 @@ public final class NativeLootGeneration implements AutoCloseable {
     private final ResettableClassFileTransformer transformer;
     public NativeLootGeneration(ClassLoader pluginLoader,BiFunction<String,Object[],Object> handler) {
         try {
-            Class<?> table=Class.forName(TARGET), context=Class.forName("net.minecraft.world.level.storage.loot.LootContext");
-            table.getMethod("getRandomItemsRaw",context,Consumer.class);
-            Class<?> bridge=inject(pluginLoader,table.getClassLoader()); callback=bridge.getField("handler");
-            Class<?> ce=Class.forName(CE_TARGET);
-            ce.getMethod("getRandomItems",Class.forName("net.momirealms.craftengine.core.loot.LootContext"),Consumer.class);
-            if(Class.forName(BRIDGE,false,ce.getClassLoader())!=bridge) throw new IllegalStateException("Native and CE loot must share one server-loader bridge");
+            Class<?> bridge=inject(pluginLoader,net.minecraft.world.level.storage.loot.LootTable.class.getClassLoader()); callback=bridge.getField("handler");
+            if(Class.forName(BRIDGE,false,net.momirealms.craftengine.core.loot.LootTable.class.getClassLoader())!=bridge) throw new IllegalStateException("Native and CE loot must share one server-loader bridge");
             if (callback.get(null)!=null) throw new IllegalStateException("A Tavern loot callback is already installed");
         } catch(ReflectiveOperationException error) { throw new IllegalStateException("Cannot bind the native loot bridge",error); }
         Instrumentation agent; try { agent=ByteBuddyAgent.getInstrumentation(); } catch(IllegalStateException missing) { agent=ByteBuddyAgent.install(); }

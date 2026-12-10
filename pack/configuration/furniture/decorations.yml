@@ -9341,7 +9341,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -9457,7 +9457,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -9572,7 +9572,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -9687,7 +9687,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -9803,7 +9803,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -9918,7 +9918,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -10033,7 +10033,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false
@@ -10148,7 +10148,7 @@ blocks:
       resistance: 0
       map_color: 0
       instrument: harp
-      push_reaction: destroy
+      push_reaction: popped
       burnable: false
       can_occlude: false
       is_suffocating: false

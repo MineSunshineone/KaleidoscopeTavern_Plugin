@@ -33,7 +33,7 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
     private static final Identifier STATUS = Identifier.fromNamespaceAndPath("ict_kaleidoscope", "painting_shapes/v1");
     private static final EnumSet<Direction> HORIZONTAL = EnumSet.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
-    // Wire bits are fixed, not enum ordinals. A group includes all four rotations of each of the 22 definitions.
+    // Wire bits are fixed, not enum ordinals. A group includes all four rotations of each loaded painting block definition.
     private enum Group {
         FLOOR_WET("floor", true, 1), FLOOR_DRY("floor", false, 2),
         CEILING_WET("ceiling", true, 4), CEILING_DRY("ceiling", false, 8),
@@ -136,7 +136,7 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
                 for (var group : Group.values()) if (!HORIZONTAL.equals(rotations.get(group))) invalid |= group.bit;
             }
         }
-        if (paintings != 22) return 0;
+        if (paintings == 0) return 0;
         int safe = 0;
         for (var group : Group.values()) if ((invalid & group.bit) == 0) safe |= group.bit;
         return safe;

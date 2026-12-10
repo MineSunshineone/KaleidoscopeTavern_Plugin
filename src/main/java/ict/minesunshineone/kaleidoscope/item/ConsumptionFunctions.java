@@ -30,15 +30,23 @@ public final class ConsumptionFunctions {
         Function.execute(context, definition.eventFunctions(EventTrigger.CONSUME));
         return !cancelled[0];
     }
+    private record NestedAccess(java.lang.reflect.Method handler) { }
+    private static final ClassValue<NestedAccess> NESTED_ACCESS = new ClassValue<>() {
+        @Override protected NestedAccess computeValue(Class<?> type) {
+            try { return new NestedAccess(type.getMethod("ictNestedFoodHandler")); }
+            catch (NoSuchMethodException unrelated) { return new NestedAccess(null); }
+        }
+    };
     @SuppressWarnings("unchecked")
     public static void nestedProfiles(LivingEntity target, ItemStack food) {
         for (var plugin : org.bukkit.Bukkit.getPluginManager().getPlugins()) {
             if (!plugin.isEnabled() || !plugin.getName().startsWith("Kaleidoscope")) continue;
+            java.lang.reflect.Method method = NESTED_ACCESS.get(plugin.getClass()).handler();
+            if (method == null) continue;
             try {
-                var handler = plugin.getClass().getMethod("ictNestedFoodHandler").invoke(plugin);
+                var handler = method.invoke(plugin);
                 if (handler instanceof java.util.function.BiConsumer<?, ?>) ((java.util.function.BiConsumer<LivingEntity, ItemStack>) handler).accept(target, food);
-            } catch (NoSuchMethodException unrelated) { }
-            catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot dispatch nested food to " + plugin.getName(), error); }
+            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot dispatch nested food to " + plugin.getName(), error); }
         }
     }
 }

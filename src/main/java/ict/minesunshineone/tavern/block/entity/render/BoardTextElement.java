@@ -9,15 +9,15 @@ import net.momirealms.craftengine.core.entity.furniture.Furniture;
 import net.momirealms.craftengine.core.entity.furniture.element.FurnitureElement;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
+import net.minecraft.world.item.DyeColor;
 import org.joml.Quaternionf;
-import java.lang.reflect.Method;
 import java.util.*;
 
 /** CE owns the text entity/metadata; owner edits replace one cached immutable configuration. */
 public final class BoardTextElement implements FurnitureElement,ViewRangeCullable {
     private static final class Colors {
         static final int[] VALUES=load();
-        private static int[] load(){try{Class<?> type=Class.forName("net.minecraft.world.item.DyeColor");Method getter=type.getMethod("getTextColor");int[] result=new int[16];for(Object value:type.getEnumConstants())result[((Enum<?>)value).ordinal()]=(int)getter.invoke(value);return result;}catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
+        private static int[] load(){int[] result=new int[16];for(DyeColor value:DyeColor.values())result[value.ordinal()]=value.getTextColor();return result;}
     }
     private final Furniture furniture;
     private volatile TextDisplayFurnitureElement element;

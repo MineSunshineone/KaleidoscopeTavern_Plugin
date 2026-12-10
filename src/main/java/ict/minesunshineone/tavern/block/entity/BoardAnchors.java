@@ -41,10 +41,6 @@ public final class BoardAnchors {
     private Location origin;private BlockData[] before;private ImmutableBlockState[] prepared;
     private boolean installed,removing,claimed;
     private final AtomicBoolean reconnecting=new AtomicBoolean();
-    private static final class Removal {
-        static final java.lang.reflect.Method REASON,DESTROYS;
-        static{try{REASON=Class.forName("net.minecraft.world.entity.Entity").getMethod("getRemovalReason");DESTROYS=Class.forName("net.minecraft.world.entity.Entity$RemovalReason").getMethod("shouldDestroy");}catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-    }
     public BoardAnchors(KaleidoscopeTavernPlugin plugin,Furniture furniture,Supplier<Item> output){this.plugin=plugin;this.furniture=furniture;this.output=output;}
     private boolean owned(){return plugin.isEnabled()&&!CraftEngine.instance().isReloading()&&furniture.isValid()&&Bukkit.isOwnedByCurrentRegion((Entity)furniture.metaDataEntity.platformEntity());}
     private Location cell(int half){return origin.clone().add(0,half,0);}
@@ -112,10 +108,10 @@ public final class BoardAnchors {
                 &&partAt(target)==part&&furniture.uuid().equals(part.owner())&&CraftEngineBlocks.getCustomBlockState(target.getBlock())==state);
     }
     public void unload(){
-        if(installed&&!removing&&plugin.isEnabled())try{
-            Object handle=net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity((Entity)furniture.metaDataEntity.platformEntity());Object reason=Removal.REASON.invoke(handle);
-            if(reason!=null&&Boolean.TRUE.equals(Removal.DESTROYS.invoke(reason)))cleanup();
-        }catch(ReflectiveOperationException error){throw new IllegalStateException("Cannot classify board metadata removal",error);}
+        if(installed&&!removing&&plugin.isEnabled()){
+            net.minecraft.world.entity.Entity.RemovalReason reason=((net.minecraft.world.entity.Entity)net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity((Entity)furniture.metaDataEntity.platformEntity())).getRemovalReason();
+            if(reason!=null&&reason.shouldDestroy())cleanup();
+        }
         unregister();
     }
     private void unregister(){WAITING.remove(furniture.uuid(),this);LIVE.remove(furniture.uuid(),this);if(origin!=null)for(int half=0;half<2;half++)AT.remove(key(cell(half)),this);}

@@ -6,11 +6,13 @@ import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableCl
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import java.lang.instrument.Instrumentation;
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.atomic.*;
 import java.util.function.BiConsumer;
@@ -22,6 +24,18 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** JDK callback types cross plugin loaders; the native interceptor never links an addon class. */
 public final class NativeConsumptionBridge implements AutoCloseable {
     private record Handler(Plugin plugin, BiConsumer<LivingEntity, ItemStack> callback) { }
+    private record PluginAccess(Method dispatcher, Method handler, Method nesting, Method after, Method lunchBag, Method before) { }
+    private static final ClassValue<PluginAccess> ACCESS = new ClassValue<>() {
+        @Override protected PluginAccess computeValue(Class<?> type) {
+            return new PluginAccess(
+                    optionalMethod(type, "ictNativeConsumptionDispatcher"),
+                    optionalMethod(type, "ictNativeConsumptionHandler"),
+                    optionalMethod(type, "ictNativeConsumptionNesting"),
+                    optionalMethod(type, "ictNativeConsumptionAfter"),
+                    optionalMethod(type, "ictLunchBagHandler"),
+                    optionalMethod(type, "ictNativeConsumptionBefore"));
+        }
+    };
     private final Plugin owner;
     private final BiConsumer<LivingEntity, ItemStack> callback;
     private final Control control;
@@ -29,17 +43,21 @@ public final class NativeConsumptionBridge implements AutoCloseable {
     private NativeConsumptionBridge(Plugin owner, BiConsumer<LivingEntity, ItemStack> callback, Control control) {
         this.owner = owner; this.callback = callback; this.control = control;
     }
+    private static Method optionalMethod(Class<?> type, String name) {
+        try { return type.getMethod(name); }
+        catch (NoSuchMethodException missing) { return null; }
+    }
     private static boolean candidate(Plugin plugin) { return plugin.getName().startsWith("Kaleidoscope"); }
-    private static Object lookup(Plugin plugin, String method) {
-        if (!candidate(plugin)) return null;
-        try { return plugin.getClass().getMethod(method).invoke(plugin); }
-        catch (NoSuchMethodException otherPlugin) { return null; }
+    private static Object invoke(Plugin plugin, Method method) {
+        if (method == null) return null;
+        try { return method.invoke(plugin); }
         catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot query native consumption bridge in " + plugin.getName(), error); }
     }
     @SuppressWarnings("unchecked")
     private static BiConsumer<LivingEntity, ItemStack> dispatcher() {
         for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
-            Object value = lookup(plugin, "ictNativeConsumptionDispatcher");
+            if (!candidate(plugin)) continue;
+            Object value = invoke(plugin, ACCESS.get(plugin.getClass()).dispatcher);
             if (value instanceof BiConsumer<?, ?>) return (BiConsumer<LivingEntity, ItemStack>) value;
         }
         return null;
@@ -48,8 +66,8 @@ public final class NativeConsumptionBridge implements AutoCloseable {
     private static List<Handler> handlers() {
         List<Handler> handlers = new ArrayList<>();
         for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
-            if (!plugin.isEnabled()) continue;
-            Object value = lookup(plugin, "ictNativeConsumptionHandler");
+            if (!plugin.isEnabled() || !candidate(plugin)) continue;
+            Object value = invoke(plugin, ACCESS.get(plugin.getClass()).handler);
             if (value instanceof BiConsumer<?, ?>) handlers.add(new Handler(plugin, (BiConsumer<LivingEntity, ItemStack>) value));
         }
         return List.copyOf(handlers);
@@ -63,10 +81,12 @@ public final class NativeConsumptionBridge implements AutoCloseable {
     public BiConsumer<LivingEntity, ItemStack> nativeHandler() { return !closed && owner.isEnabled() ? callback : null; }
     public Function<LivingEntity, AutoCloseable> nativeNesting() { return control != null && control.installed.get() ? control::beginNested : null; }
     public BiFunction<LivingEntity, ItemStack, Boolean> nativeGate() { return control != null && control.installed.get() ? control::gate : null; }
+    public BiFunction<LivingEntity, ItemStack, Object> nativeEnter() { return control != null && control.installed.get() ? control::enter : null; }
     @SuppressWarnings("unchecked")
     public static AutoCloseable nested(LivingEntity actor) {
         for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
-            Object value = lookup(plugin, "ictNativeConsumptionNesting");
+            if (!candidate(plugin)) continue;
+            Object value = invoke(plugin, ACCESS.get(plugin.getClass()).nesting);
             if (value instanceof Function<?, ?>) return ((Function<LivingEntity, AutoCloseable>) value).apply(actor);
         }
         return () -> { };
@@ -101,13 +121,25 @@ public final class NativeConsumptionBridge implements AutoCloseable {
             catch (RuntimeException error) { schedulerOwner.getLogger().log(java.util.logging.Level.SEVERE, "CE non-player consume function failed", error); return true; }
             finally { active.remove(actor.getUniqueId()); if (active.isEmpty()) processing.remove(); }
         }
+        @SuppressWarnings("unchecked")
+        Object enter(LivingEntity actor, ItemStack food) {
+            if (!(actor instanceof Player) && !gate(actor, food)) return Boolean.FALSE;
+            Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
+            if (kitchen != null && kitchen.isEnabled()) {
+                PluginAccess access = ACCESS.get(kitchen.getClass());
+                Object lunchBag = invoke(kitchen, access.lunchBag);
+                if (lunchBag instanceof BiFunction<?, ?, ?> handler) {
+                    Object replacement = ((BiFunction<LivingEntity, ItemStack, ItemStack>) handler).apply(actor, food);
+                    if (replacement instanceof ItemStack stack) return stack;
+                }
+                Object before = invoke(kitchen, access.before);
+                if (before instanceof BiConsumer<?, ?> consumer) {
+                    ((BiConsumer<LivingEntity, ItemStack>) consumer).accept(actor, food);
+                }
+            }
+            return null;
+        }
         Control() {
-            try {
-                Class<?> stack = Class.forName("net.minecraft.world.item.ItemStack");
-                stack.getMethod("finishUsingItem", Class.forName("net.minecraft.world.level.Level"), Class.forName("net.minecraft.world.entity.LivingEntity"));
-                Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack").getMethod("asBukkitCopy", Class.forName("net.minecraft.world.item.ItemInstance"));
-                Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity");
-            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Native food completion API is unavailable", error); }
             Instrumentation agent;
             try { agent = ByteBuddyAgent.getInstrumentation(); }
             catch (IllegalStateException unavailable) { agent = ByteBuddyAgent.install(); }
@@ -149,7 +181,7 @@ public final class NativeConsumptionBridge implements AutoCloseable {
                 for (Handler handler : handlers) {
                     if (!handler.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid()) continue;
                     try {
-                        Object after = lookup(handler.plugin, "ictNativeConsumptionAfter");
+                        Object after = invoke(handler.plugin, ACCESS.get(handler.plugin.getClass()).after);
                         if (after instanceof BiConsumer<?, ?>) ((BiConsumer<LivingEntity, ItemStack>) after).accept(actor, food.asOne());
                     } catch (RuntimeException error) { handler.plugin.getLogger().log(java.util.logging.Level.SEVERE, "Food post-completion callback failed", error); }
                 }
@@ -166,17 +198,39 @@ public final class NativeConsumptionBridge implements AutoCloseable {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static boolean enter(@Advice.This Object nativeStack, @Advice.Argument(1) Object nativeActor,
-                                 @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food) throws ReflectiveOperationException {
-            Object bukkit = Class.forName("net.minecraft.world.entity.Entity").getMethod("getBukkitEntity").invoke(nativeActor);
+                                    @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food,
+                                    @Advice.Local("replacement") ItemStack replacement) throws ReflectiveOperationException {
+            org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) nativeActor).getBukkitEntity();
             if (bukkit instanceof LivingEntity living) {
                 actor = living;
-                food = (ItemStack) Class.forName("org.bukkit.craftbukkit.inventory.CraftItemStack").getMethod("asBukkitCopy", Class.forName("net.minecraft.world.item.ItemInstance")).invoke(null, nativeStack);
-                if (!(actor instanceof Player)) for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
+                food = CraftItemStack.asBukkitCopy((net.minecraft.world.item.ItemStack) nativeStack);
+                Plugin owner = Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");
+                if (owner != null) {
+                    Object enterHandler = owner.getClass().getMethod("ictNativeConsumptionEnter").invoke(owner);
+                    if (enterHandler instanceof BiFunction handler) {
+                        Object outcome = handler.apply(actor, food);
+                        if (outcome == Boolean.FALSE) return true;
+                        if (outcome instanceof ItemStack stack) {
+                            replacement = stack;
+                            return true;
+                        }
+                        return false;
+                    }
+                }
+                for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
                     if (!plugin.getName().startsWith("Kaleidoscope")) continue;
-                    Object gate;
-                    try { gate = plugin.getClass().getMethod("ictNativeConsumptionGate").invoke(plugin); }
+                    Object enterHandler;
+                    try { enterHandler = plugin.getClass().getMethod("ictNativeConsumptionEnter").invoke(plugin); }
                     catch (NoSuchMethodException unrelated) { continue; }
-                    if (gate instanceof BiFunction handler) return Boolean.FALSE.equals(handler.apply(actor, food));
+                    if (enterHandler instanceof BiFunction handler) {
+                        Object outcome = handler.apply(actor, food);
+                        if (outcome == Boolean.FALSE) return true;
+                        if (outcome instanceof ItemStack stack) {
+                            replacement = stack;
+                            return true;
+                        }
+                        return false;
+                    }
                 }
             }
             return false;
@@ -185,10 +239,19 @@ public final class NativeConsumptionBridge implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object nativeStack, @Advice.Enter boolean cancelled,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
-                                @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food) throws ReflectiveOperationException {
-            if (cancelled) { result = nativeStack; return; }
+                                @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food,
+                                @Advice.Local("replacement") ItemStack replacement) throws ReflectiveOperationException {
+            if (cancelled) {
+                result = replacement == null ? nativeStack : CraftItemStack.asNMSCopy(replacement);
+                return;
+            }
             if (actor == null || food == null) return;
             // Inlined server code only names Bukkit/JDK types; disabled owners retain the shared dispatcher until its last handler closes.
+            Plugin owner = Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");
+            if (owner != null) {
+                Object dispatcher = owner.getClass().getMethod("ictNativeConsumptionDispatcher").invoke(owner);
+                if (dispatcher instanceof BiConsumer consumer) { consumer.accept(actor, food); return; }
+            }
             for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
                 if (!plugin.getName().startsWith("Kaleidoscope")) continue;
                 Object dispatcher;

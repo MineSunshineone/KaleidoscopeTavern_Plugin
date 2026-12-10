@@ -1,6 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
 import ict.minesunshineone.kaleidoscope.util.Items;
+import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
@@ -17,7 +18,6 @@ import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -33,12 +33,9 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
     private final KaleidoscopeTavernPlugin plugin;
     private final Map<UUID,View> views=new ConcurrentHashMap<>();
     private final AtomicBoolean reported=new AtomicBoolean();
-    private final Method pickable,spectator,rootVehicle;
     private volatile boolean closed;
     public ShakerOverlay(KaleidoscopeTavernPlugin plugin){
         this.plugin=plugin;
-        try{Class<?> entity=Class.forName("net.minecraft.world.entity.Entity");pickable=entity.getMethod("isPickable");spectator=entity.getMethod("isSpectator");rootVehicle=entity.getMethod("getRootVehicle");}
-        catch(ReflectiveOperationException error){throw new IllegalStateException("Cannot bind shaker overlay targeting",error);}
     }
     public void start(){Bukkit.getPluginManager().registerEvents(this,plugin);for(Player player:Bukkit.getOnlinePlayers())watch(player);}
     @EventHandler public void join(PlayerJoinEvent event){watch(event.getPlayer());}
@@ -61,9 +58,9 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
             if(next==null)next=Component.empty();view.ticks+=5;
             if(!next.equals(view.last)||!next.equals(Component.empty())&&view.ticks>=20){player.sendActionBar(next);view.ticks=0;}
             view.last=next;view.shown=!next.equals(Component.empty());
-        }catch(ReflectiveOperationException|RuntimeException|LinkageError error){retire(view);if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Shaker material overlay stopped for this viewer",error);}
+        }catch(RuntimeException|LinkageError error){retire(view);if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Shaker material overlay stopped for this viewer",error);}
     }
-    private Component target(Player player)throws ReflectiveOperationException{
+    private Component target(Player player){
         double blocks=player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue(),entities=player.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).getValue(),range=Math.max(blocks,entities);
         if(!Double.isFinite(range)||range<=0||range>64||blocks<=0)return null;
         var eye=player.getEyeLocation();var direction=eye.getDirection();var end=eye.clone().add(direction.clone().multiply(range));var world=player.getWorld();
@@ -73,15 +70,15 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         var hit=world.rayTraceBlocks(eye,direction,blocks,FluidCollisionMode.NEVER,false);if(hit==null||hit.getHitBlock()==null)return null;
         var block=hit.getHitBlock();var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));
         var shaker=entity==null||!entity.isValid()?null:entity.controller.get(ShakerController.class,0);if(shaker==null)return null;
-        Object vehicle=rootVehicle.invoke(CraftEntityProxy.INSTANCE.getEntity(player));
+        net.minecraft.world.entity.Entity vehicle=((net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(player)).getRootVehicle();
         var obstruction=entities<=0?null:world.rayTraceEntities(eye,direction,entities,0,actor->actor!=player&&selectable(actor,vehicle));
         if(obstruction!=null&&obstruction.getHitPosition().distanceSquared(eye.toVector())<hit.getHitPosition().distanceSquared(eye.toVector()))return null;
         return shaker.ingredientHint();
     }
-    private boolean selectable(Entity actor,Object vehicle){
+    private boolean selectable(Entity actor,net.minecraft.world.entity.Entity vehicle){
         if(!Bukkit.isOwnedByCurrentRegion(actor))return false;
-        try{Object raw=CraftEntityProxy.INSTANCE.getEntity(actor);return rootVehicle.invoke(raw)!=vehicle&&(boolean)pickable.invoke(raw)&&!(boolean)spectator.invoke(raw);}
-        catch(ReflectiveOperationException error){throw new IllegalStateException(error);}
+        net.minecraft.world.entity.Entity raw=(net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(actor);
+        return raw.getRootVehicle()!=vehicle&&raw.isPickable()&&!raw.isSpectator();
     }
     public static Component ingredients(List<ItemStack> items,CocktailIngredients definitions){
         Component result=Component.empty();
@@ -95,7 +92,7 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         views.remove(view.player.getUniqueId(),view);var task=view.task;if(task!=null)task.cancel();
         if(!view.shown)return;view.shown=false;
         Runnable clear=()->{if(!views.containsKey(view.player.getUniqueId())&&Bukkit.getPlayer(view.player.getUniqueId())==view.player)view.player.sendActionBar(Component.empty());};
-        if(Bukkit.isOwnedByCurrentRegion(view.player))clear.run();else{var ce=Bukkit.getPluginManager().getPlugin("CraftEngine");if(ce!=null&&ce.isEnabled())try{view.player.getScheduler().run(ce,ignored->clear.run(),null);}catch(org.bukkit.plugin.IllegalPluginAccessException stopped){ }}
+        if(Bukkit.isOwnedByCurrentRegion(view.player))clear.run();else SafeScheduling.safeSchedule(view.player,Bukkit.getPluginManager().getPlugin("CraftEngine"),clear);
     }
     @Override public void close(){List<View> old;synchronized(views){closed=true;old=List.copyOf(views.values());views.clear();}HandlerList.unregisterAll(this);for(var view:old)retire(view);}
 }

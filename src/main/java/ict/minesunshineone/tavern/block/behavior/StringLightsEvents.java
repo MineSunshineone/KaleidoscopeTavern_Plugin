@@ -13,13 +13,6 @@ import ict.minesunshineone.tavern.recipe.StringLightRules;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class StringLightsEvents implements Listener {
-    private final java.lang.reflect.Method reason, destroyed;
-    public StringLightsEvents() {
-        try {
-            reason = Class.forName("net.minecraft.world.entity.Entity").getMethod("getRemovalReason");
-            destroyed = Class.forName("net.minecraft.world.entity.Entity$RemovalReason").getMethod("shouldDestroy");
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Native entity removal API changed", error); }
-    }
     @EventHandler(priority = EventPriority.MONITOR)
     public void removed(EntityRemoveFromWorldEvent event) {
         if (!(event.getEntity() instanceof org.bukkit.entity.ItemDisplay)) return;
@@ -27,10 +20,8 @@ public final class StringLightsEvents implements Listener {
         String id = event.getEntity().getPersistentDataContainer().get(BukkitFurnitureManager.FURNITURE_KEY, PersistentDataType.STRING);
         if (id == null || !StringLightRules.light(id)) return;
         // RemovalReason is set before this event; unloads and dimension transfers must retain the real lamp block.
-        try {
-            Object removal = reason.invoke(BukkitAdaptor.adapt(event.getEntity()).minecraftEntity());
-            if (removal == null || !Boolean.TRUE.equals(destroyed.invoke(removal))) return;
-        } catch (ReflectiveOperationException error) { Bukkit.getLogger().log(java.util.logging.Level.SEVERE, "Cannot classify tavern light removal", error); return; }
+        net.minecraft.world.entity.Entity.RemovalReason removal = ((net.minecraft.world.entity.Entity) BukkitAdaptor.adapt(event.getEntity()).minecraftEntity()).getRemovalReason();
+        if (removal == null || !removal.shouldDestroy()) return;
         var location = event.getEntity().getLocation();
         var controller = StringLightsController.at(location);
         if (controller == null) StringLightsController.cleanupUnlinked(location);

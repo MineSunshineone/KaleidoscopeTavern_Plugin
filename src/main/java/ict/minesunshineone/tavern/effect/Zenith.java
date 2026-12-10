@@ -1,10 +1,10 @@
 package ict.minesunshineone.tavern.effect;
 
 import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.phys.Vec3Proxy;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -13,24 +13,14 @@ import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.potion.*;
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 /** Native Folia teleport completion preserves source momentum and applies the aftermath once. */
 final class Zenith implements Listener,AutoCloseable {
     static final String EFFECT="kaleidoscope_tavern:zenith",SOUND="minecraft:item.chorus_fruit.teleport";
-    private static final class Native {
-        static final Method TELEPORT,MOTION;
-        static final long FLAGS,UNMOUNT;
-        static {try{
-            Class<?> entity=Class.forName("net.minecraft.world.entity.Entity"),vector=Class.forName("net.minecraft.world.phys.Vec3");
-            TELEPORT=entity.getMethod("teleportAsync",Class.forName("net.minecraft.server.level.ServerLevel"),vector,Float.class,Float.class,vector,PlayerTeleportEvent.TeleportCause.class,long.class,Consumer.class);MOTION=entity.getMethod("getDeltaMovement");
-            FLAGS=entity.getField("TELEPORT_FLAG_LOAD_CHUNK").getLong(null)|entity.getField("TELEPORT_FLAG_TELEPORT_PASSENGERS").getLong(null);UNMOUNT=entity.getField("TELEPORT_FLAG_UNMOUNT").getLong(null);
-        }catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-    }
+    private static final long FLAGS=net.minecraft.world.entity.Entity.TELEPORT_FLAG_LOAD_CHUNK|net.minecraft.world.entity.Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS;
     private static final class Pending {
         final LivingEntity original;final UUID id;final AtomicBoolean reported=new AtomicBoolean();volatile LivingEntity delivered;
         Pending(LivingEntity actor){original=actor;id=actor.getUniqueId();}
@@ -38,7 +28,7 @@ final class Zenith implements Listener,AutoCloseable {
     private final AddonPlugin plugin;
     private final ConcurrentMap<UUID,Pending> pending=new ConcurrentHashMap<>();
     private volatile boolean closed;
-    Zenith(AddonPlugin plugin){this.plugin=plugin;if(Native.TELEPORT.getReturnType()!=boolean.class)throw new IllegalStateException("Native Folia teleport signature changed");Bukkit.getPluginManager().registerEvents(this,plugin);}
+    Zenith(AddonPlugin plugin){this.plugin=plugin;Bukkit.getPluginManager().registerEvents(this,plugin);}
     static Location destination(Location origin,int highestBlock){int surface=highestBlock+1;return origin.getBlockY()>=surface?null:new Location(origin.getWorld(),origin.getBlockX()+.5,surface,origin.getBlockZ()+.5,origin.getYaw(),origin.getPitch());}
     private boolean live(Pending request){return !closed&&plugin.isEnabled()&&pending.get(request.id)==request;}
     void apply(LivingEntity actor){
@@ -54,16 +44,18 @@ final class Zenith implements Listener,AutoCloseable {
             else{var event=new EntityTeleportEvent(actor,origin.clone(),destination.clone());if(!event.callEvent()){pending.remove(request.id,request);return;}destination=event.getTo();}
             if(destination==null||destination.getWorld()==null||!live(request)||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()){pending.remove(request.id,request);return;}
             var current=actor.getLocation();if(current.getWorld()!=origin.getWorld()||current.getX()!=origin.getX()||current.getY()!=origin.getY()||current.getZ()!=origin.getZ()){pending.remove(request.id,request);return;}
-            destination.checkFinite();Object entity=CraftEntityProxy.INSTANCE.getEntity(actor),motion=Native.MOTION.invoke(entity),position=Vec3Proxy.INSTANCE.newInstance(destination.getX(),destination.getY(),destination.getZ());
-            long flags=Native.FLAGS|(actor.isInsideVehicle()?Native.UNMOUNT:0);
-            boolean accepted=(boolean)Native.TELEPORT.invoke(entity,BukkitAdaptor.adapt(destination.getWorld()).minecraftWorld(),position,destination.getYaw(),destination.getPitch(),motion,PlayerTeleportEvent.TeleportCause.PLUGIN,flags,(Consumer<Object>)delivered->complete(request,delivered));
+            destination.checkFinite();
+            net.minecraft.world.entity.Entity entity=(net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(actor);
+            Vec3 motion=entity.getDeltaMovement(),position=new Vec3(destination.getX(),destination.getY(),destination.getZ());
+            long flags=FLAGS|(actor.isInsideVehicle()?net.minecraft.world.entity.Entity.TELEPORT_FLAG_UNMOUNT:0);
+            boolean accepted=entity.teleportAsync((ServerLevel)BukkitAdaptor.adapt(destination.getWorld()).minecraftWorld(),position,destination.getYaw(),destination.getPitch(),motion,PlayerTeleportEvent.TeleportCause.PLUGIN,flags,delivered->complete(request,delivered));
             if(!accepted)pending.remove(request.id,request);
-        }catch(ReflectiveOperationException|RuntimeException error){pending.remove(request.id,request);report(request,error);}
+        }catch(RuntimeException error){pending.remove(request.id,request);report(request,error);}
     }
-    @SuppressWarnings("removal") private void complete(Pending request,Object nativeActor){
+    private void complete(Pending request,net.minecraft.world.entity.Entity nativeActor){
         if(!live(request)||nativeActor==null){pending.remove(request.id,request);return;}
         try{
-            var entity=EntityProxy.INSTANCE.getBukkitEntity(nativeActor);if(!(entity instanceof LivingEntity actor)||!actor.getUniqueId().equals(request.id)){pending.remove(request.id,request);return;}request.delivered=actor;
+            var entity=nativeActor.getBukkitEntity();if(!(entity instanceof LivingEntity actor)||!actor.getUniqueId().equals(request.id)){pending.remove(request.id,request);return;}request.delivered=actor;
             Runnable finish=()->{
                 try{
                     if(!live(request)||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead())return;
