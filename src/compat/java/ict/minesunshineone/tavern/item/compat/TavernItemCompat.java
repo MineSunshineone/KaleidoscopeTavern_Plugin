@@ -57,14 +57,17 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
@@ -141,16 +144,94 @@ public final class TavernItemCompat implements ItemCompatBridge {
         static {
             try {
                 Class<?> triggers = EntityClassResolver.criteriaTriggers();
-                Class<?> itemParam = EntityClassResolver.itemInstanceOrStack();
                 MethodHandles.Lookup lookup = MethodHandles.publicLookup();
                 PLACED_BLOCK = triggers.getField("PLACED_BLOCK").get(null);
-                PLACED_TRIGGER = lookup.unreflect(PLACED_BLOCK.getClass().getMethod(
-                        "trigger", ServerPlayer.class, BlockPos.class, itemParam));
+                PLACED_TRIGGER = resolveTrigger(lookup, PLACED_BLOCK.getClass(), ServerPlayer.class, BlockPos.class);
                 FILLED_BUCKET = triggers.getField("FILLED_BUCKET").get(null);
-                FILLED_TRIGGER = lookup.unreflect(FILLED_BUCKET.getClass().getMethod(
-                        "trigger", ServerPlayer.class, itemParam));
+                FILLED_TRIGGER = resolveTrigger(lookup, FILLED_BUCKET.getClass(), ServerPlayer.class);
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException("Cannot resolve CriteriaTriggers bindings", error);
+            }
+        }
+
+        private static MethodHandle resolveTrigger(MethodHandles.Lookup lookup, Class<?> owner, Class<?>... prefix)
+                throws ReflectiveOperationException {
+            Class<?>[] modern = new Class<?>[prefix.length + 1];
+            System.arraycopy(prefix, 0, modern, 0, prefix.length);
+            modern[prefix.length] = EntityClassResolver.itemInstanceOrStack();
+            try {
+                return lookup.unreflect(owner.getMethod("trigger", modern));
+            } catch (NoSuchMethodException fallback) {
+                modern[prefix.length] = ItemStack.class;
+                return lookup.unreflect(owner.getMethod("trigger", modern));
+            }
+        }
+    }
+
+    private static final class WaterNative {
+        static final MethodHandle MAY_INTERACT;
+        static final MethodHandle CAN_PLACE_LIQUID;
+        static final MethodHandle PICKUP_BLOCK;
+
+        static {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            MAY_INTERACT = resolveActorMethod(lookup, Level.class, "mayInteract",
+                    net.minecraft.world.entity.Entity.class, BlockPos.class);
+            CAN_PLACE_LIQUID = resolveActorMethod(lookup, LiquidBlockContainer.class, "canPlaceLiquid",
+                    LivingEntity.class, BlockGetter.class, BlockPos.class, BlockState.class, Fluid.class);
+            PICKUP_BLOCK = resolveActorMethod(lookup, BucketPickup.class, "pickupBlock",
+                    LivingEntity.class, LevelAccessor.class, BlockPos.class, BlockState.class);
+        }
+
+        private static MethodHandle resolveActorMethod(MethodHandles.Lookup lookup, Class<?> owner, String name,
+                                                       Class<?> modernActor, Class<?>... rest) {
+            Class<?>[] params = new Class<?>[rest.length + 1];
+            System.arraycopy(rest, 0, params, 1, rest.length);
+            params[0] = modernActor;
+            try {
+                return lookup.unreflect(owner.getMethod(name, params));
+            } catch (ReflectiveOperationException legacy) {
+                params[0] = net.minecraft.world.entity.player.Player.class;
+                try {
+                    return lookup.unreflect(owner.getMethod(name, params));
+                } catch (ReflectiveOperationException error) {
+                    throw new IllegalStateException("Cannot resolve " + owner.getSimpleName() + "." + name, error);
+                }
+            }
+        }
+
+        static boolean mayInteract(Level level, net.minecraft.world.entity.Entity actor, BlockPos pos) {
+            try {
+                return (boolean) MAY_INTERACT.invoke(level, actor, pos);
+            } catch (Throwable error) {
+                if (error instanceof Error err) {
+                    throw err;
+                }
+                throw new IllegalStateException("Cannot invoke Level.mayInteract", error);
+            }
+        }
+
+        static boolean canPlaceLiquid(LiquidBlockContainer container, LivingEntity actor,
+                                      Level level, BlockPos pos, BlockState state, Fluid fluid) {
+            try {
+                return (boolean) CAN_PLACE_LIQUID.invoke(container, actor, level, pos, state, fluid);
+            } catch (Throwable error) {
+                if (error instanceof Error err) {
+                    throw err;
+                }
+                throw new IllegalStateException("Cannot invoke LiquidBlockContainer.canPlaceLiquid", error);
+            }
+        }
+
+        static ItemStack pickupBlock(BucketPickup pickup, LivingEntity actor,
+                                     Level level, BlockPos pos, BlockState state) {
+            try {
+                return (ItemStack) PICKUP_BLOCK.invoke(pickup, actor, level, pos, state);
+            } catch (Throwable error) {
+                if (error instanceof Error err) {
+                    throw err;
+                }
+                throw new IllegalStateException("Cannot invoke BucketPickup.pickupBlock", error);
             }
         }
     }
@@ -366,7 +447,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
 
     private static boolean insideWater(Block block, BlockState state, Level level, BlockPos position, ServerPlayer player, boolean sneaking) {
         boolean replace = state.canBeReplaced(Fluids.WATER);
-        boolean accepts = block instanceof LiquidBlockContainer container && container.canPlaceLiquid(player, level, position, state, Fluids.WATER);
+        boolean accepts = block instanceof LiquidBlockContainer container && WaterNative.canPlaceLiquid(container, player, level, position, state, Fluids.WATER);
         return state.isAir() || (!sneaking && (replace || accepts));
     }
 
@@ -377,7 +458,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
         }
         Level level = (Level) BukkitAdaptor.adapt(location.getWorld()).minecraftWorld();
         BlockPos position = blockPos(location);
-        return level.mayInteract((net.minecraft.world.entity.Entity) BukkitAdaptor.adapt(player).minecraftEntity(), position)
+        return WaterNative.mayInteract(level, (net.minecraft.world.entity.Entity) BukkitAdaptor.adapt(player).minecraftEntity(), position)
                 && level.getWorldBorder().isWithinBounds(position);
     }
 
@@ -385,7 +466,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public InteractionResult interactWater(Player player, EquipmentSlot hand, Location anchor, BlockFace face, BooleanSupplier valid) {
         org.bukkit.inventory.ItemStack held = player.getInventory().getItem(hand);
         boolean filling = held.getType() == Material.BUCKET;
-        if ((!filling && held.getType() != Material.WATER_BUCKET) || player.hasCooldown(held)) {
+        if ((!filling && held.getType() != Material.WATER_BUCKET) || player.hasCooldown(held.getType())) {
             return InteractionResult.FAIL;
         }
         Location adjacent = anchor.clone().add(face.getModX(), face.getModY(), face.getModZ());
@@ -396,7 +477,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
         ServerPlayer actor = (ServerPlayer) BukkitAdaptor.adapt(player).minecraftEntity();
         BlockPos root = blockPos(anchor);
         Direction direction = (Direction) DirectionUtils.toNMSDirection(net.momirealms.craftengine.core.util.Direction.valueOf(face.name()));
-        if (!level.mayInteract(actor, root) || !actor.mayUseItemAt(blockPos(adjacent), direction, (ItemStack) ItemCompat.unwrap(held))) {
+        if (!WaterNative.mayInteract(level, actor, root) || !actor.mayUseItemAt(blockPos(adjacent), direction, (ItemStack) ItemCompat.unwrap(held))) {
             return InteractionResult.FAIL;
         }
         Location target = anchor;
@@ -442,7 +523,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
         ItemStack taken = null;
         boolean evaporates = !filling && EnvironmentCompat.waterEvaporates(target.getWorld(), target);
         if (filling) {
-            taken = ((BucketPickup) block).pickupBlock(actor, level, position, state);
+            taken = WaterNative.pickupBlock((BucketPickup) block, actor, level, position, state);
             if (taken.isEmpty()) {
                 return InteractionResult.FAIL;
             }

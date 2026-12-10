@@ -92,6 +92,10 @@ public final class TavernEffectCompat implements EffectCompatBridge {
     private static volatile MethodHandle hurtHandle;
     private static volatile boolean hurtInitialized;
 
+    private static volatile MethodHandle setTargetHandle;
+    private static volatile boolean setTargetThreeArg;
+    private static volatile boolean setTargetInitialized;
+
     private static volatile Method foliaWorldDataMethod;
     private static volatile Field foliaCaptureDropsField;
     private static volatile Field paperCaptureDropsField;
@@ -192,7 +196,42 @@ public final class TavernEffectCompat implements EffectCompatBridge {
 
     @Override
     public void clearMobTarget(org.bukkit.entity.Mob mob) {
-        ((Mob) CraftEntityProxy.INSTANCE.getEntity(mob)).setTarget(null, EntityTargetEvent.TargetReason.FORGOT_TARGET);
+        Mob nativeMob = (Mob) CraftEntityProxy.INSTANCE.getEntity(mob);
+        if (!setTargetInitialized) {
+            synchronized (TavernEffectCompat.class) {
+                if (!setTargetInitialized) {
+                    MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                    try {
+                        setTargetHandle = lookup.unreflect(Mob.class.getMethod(
+                                "setTarget", LivingEntity.class, EntityTargetEvent.TargetReason.class));
+                        setTargetThreeArg = false;
+                    } catch (NoSuchMethodException legacy) {
+                        try {
+                            setTargetHandle = lookup.unreflect(Mob.class.getMethod(
+                                    "setTarget", LivingEntity.class, EntityTargetEvent.TargetReason.class, boolean.class));
+                            setTargetThreeArg = true;
+                        } catch (ReflectiveOperationException error) {
+                            throw new IllegalStateException("Cannot resolve Mob.setTarget", error);
+                        }
+                    } catch (IllegalAccessException error) {
+                        throw new IllegalStateException("Cannot unreflect Mob.setTarget", error);
+                    }
+                    setTargetInitialized = true;
+                }
+            }
+        }
+        try {
+            if (setTargetThreeArg) {
+                setTargetHandle.invoke(nativeMob, (LivingEntity) null, EntityTargetEvent.TargetReason.FORGOT_TARGET, true);
+            } else {
+                setTargetHandle.invoke(nativeMob, (LivingEntity) null, EntityTargetEvent.TargetReason.FORGOT_TARGET);
+            }
+        } catch (Throwable error) {
+            if (error instanceof Error err) {
+                throw err;
+            }
+            throw new IllegalStateException("Cannot clear mob target", error);
+        }
     }
 
     @Override
