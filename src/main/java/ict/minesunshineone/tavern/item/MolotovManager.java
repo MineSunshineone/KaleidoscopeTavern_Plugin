@@ -138,6 +138,10 @@ public final class MolotovManager implements Listener, AutoCloseable {
         body.setInterpolationDelay(0);
     }
     private static boolean belongs(ItemDisplay body, Snowball projectile) { return projectile.getUniqueId().toString().equals(body.getPersistentDataContainer().get(BODY, PersistentDataType.STRING)); }
+    private void syncNativeHitActive() {
+        NativeMolotovHitBridge bridge = this.nativeHit;
+        if (bridge != null) bridge.setActive(!this.closed && !this.flights.isEmpty());
+    }
     private void track(Snowball projectile) {
         synchronized (lifecycle) {
             if (closed || !projectile.isValid()) return;
@@ -151,6 +155,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
                 }, null, 1, 1);
                 return flight.task == null ? null : flight;
             });
+            syncNativeHitActive();
         }
     }
     private void restore(Entity entity) {
@@ -175,7 +180,11 @@ public final class MolotovManager implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.MONITOR)
     public void removed(EntityRemoveEvent event) {
         if (!marked(event.getEntity()) || event.getCause() == EntityRemoveEvent.Cause.HIT && !closed) return;
-        Flight flight = flights.remove(event.getEntity().getUniqueId());
+        Flight flight;
+        synchronized (lifecycle) {
+            flight = flights.remove(event.getEntity().getUniqueId());
+            syncNativeHitActive();
+        }
         if (flight == null) return;
         if (flight.task != null) flight.task.cancel();
         if (event.getCause() != EntityRemoveEvent.Cause.UNLOAD && flight.body != null) {
@@ -189,7 +198,11 @@ public final class MolotovManager implements Listener, AutoCloseable {
         var data = projectile.getPersistentDataContainer();
         boolean allowed = data.getOrDefault(ALLOWED, PersistentDataType.BYTE, (byte) 0) == 1 && !data.has(DONE);
         data.set(DONE, PersistentDataType.BYTE, (byte) 1);
-        Flight flight = flights.remove(projectile.getUniqueId());
+        Flight flight;
+        synchronized (lifecycle) {
+            flight = flights.remove(projectile.getUniqueId());
+            syncNativeHitActive();
+        }
         if (flight != null) {
             if (flight.task != null) flight.task.cancel();
             if (flight.body != null && flight.body.isValid() && Bukkit.isOwnedByCurrentRegion(flight.body)) flight.body.remove();
@@ -205,6 +218,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
         synchronized (lifecycle) {
             if (closed) return;
             closed = true; closing = List.copyOf(flights.values()); flights.clear();
+            syncNativeHitActive();
         }
         fire.close();
         var schedulerOwner = Bukkit.getPluginManager().getPlugin("CraftEngine");

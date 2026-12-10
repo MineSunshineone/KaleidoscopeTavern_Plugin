@@ -32,6 +32,7 @@ public final class BarrelContentsElement {
         fluid = amount > 0 ? Item.byId(Key.of("show:kaleidoscope_tavern/fluid/" + fluidId.replace(':', '/'))) : null;
         return amount == 0 || fluid != null;
     }
+    public boolean animates() { return visible && !ingredients.isEmpty(); }
     public void animate(float time) {
         if (!visible) { display.publish(List.of()); return; }
         List<ItemDisplaySlots.Draw> frame = new ArrayList<>();

@@ -93,6 +93,8 @@ public interface ItemCompatBridge {
 
     AutoCloseable installMolotovHit(Consumer<Projectile> onHit);
 
+    void setMolotovActive(boolean active);
+
     boolean permittedWater(Player player, Location location);
 
     InteractionResult interactWater(Player player, EquipmentSlot hand, Location anchor, BlockFace face, BooleanSupplier valid);
@@ -105,6 +107,8 @@ public interface ItemCompatBridge {
             BiFunction<LivingEntity, Object, Function<Throwable, ItemStack>> onFinish,
             BiPredicate<LivingEntity, Object> onPortion,
             Supplier<BiConsumer<Player, Object>> onShakerTick);
+
+    void setShakerTickActive(boolean active);
 
     int activeHand(LivingEntity actor, Object nmsStack);
 

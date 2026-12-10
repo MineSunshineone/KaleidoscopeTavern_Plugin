@@ -3,6 +3,10 @@ package ict.minesunshineone.tavern.item.compat;
 import ict.minesunshineone.tavern.item.ItemCompatBridge;
 import ict.minesunshineone.tavern.item.LightMiningPackets;
 import io.netty.buffer.ByteBuf;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -128,10 +132,20 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  */
 public final class TavernItemCompat implements ItemCompatBridge {
     public static final String KEY_MOLOTOV_HIT = "tavern:molotov_hit";
-    public static final String KEY_MOLOTOV_MARKER = "tavern:molotov_marker";
     public static final String KEY_NPC_BEGIN = "tavern:npc_drink_begin";
     public static final String KEY_NPC_PRESERVE = "tavern:npc_drink_preserve";
     public static final String KEY_SHAKER_TICK = "tavern:shaker_use_tick";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    private volatile ClassLoader molotovServerLoader;
+    private volatile int molotovSlot = -1;
+    private volatile boolean molotovInstalled;
+    private volatile ClassLoader npcServerLoader;
+    private volatile int shakerTickSlot = -1;
+    private volatile boolean npcInstalled;
 
     private static final BlockState WATER_BLOCK = Blocks.WATER.defaultBlockState();
     private static final FluidState WATER_STATE = WATER_BLOCK.getFluidState();
@@ -398,9 +412,10 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public AutoCloseable installMolotovHit(Consumer<org.bukkit.entity.Projectile> onHit) {
         Class<?> snowballClass = EntityClassResolver.snowball();
         ClassLoader serverLoader = snowballClass.getClassLoader();
-        NamespacedKey markerKey = new NamespacedKey("kaleidoscope_tavern", "molotov_projectile");
-        NativeHookInstaller.bind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
-        NativeHookInstaller.bind(serverLoader, KEY_MOLOTOV_HIT, onHit);
+        int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_MOLOTOV_HIT);
+        Object[] binding = new Object[]{new NamespacedKey("kaleidoscope_tavern", "molotov_projectile"), onHit};
+        NativeHookInstaller.bindSlot(serverLoader, slot, binding);
+        NativeHookInstaller.setSlotActive(serverLoader, slot, false);
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicBoolean transformed = new AtomicBoolean();
@@ -421,22 +436,35 @@ public final class TavernItemCompat implements ItemCompatBridge {
                 })
                 .type(named(snowballClass.getName()))
                 .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(MolotovDamageAdvice.class).on(named("onHitEntity").and(takesArguments(1))))
-                        .visit(Advice.to(MolotovHitAdvice.class).on(named("onHit").and(takesArguments(1)))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(MolotovDamageAdvice.class)
+                                .on(named("onHitEntity").and(takesArguments(1))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(MolotovHitAdvice.class)
+                                .on(named("onHit").and(takesArguments(1)))))
                 .installOn(instrumentation);
         if (failure.get() != null || !transformed.get()) {
             transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_HIT, onHit);
-            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
+            NativeHookInstaller.unbindSlot(serverLoader, slot, binding);
             throw new IllegalStateException("Native molotov hit advice failed", failure.get());
         }
+        this.molotovServerLoader = serverLoader;
+        this.molotovSlot = slot;
+        this.molotovInstalled = true;
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_HIT, onHit);
-            NativeHookInstaller.unbind(serverLoader, KEY_MOLOTOV_MARKER, markerKey);
+            this.molotovInstalled = false;
+            NativeHookInstaller.unbindSlot(serverLoader, slot, binding);
             if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
                 throw new IllegalStateException("Could not restore native snowball hit methods");
             }
         };
+    }
+
+    @Override
+    public void setMolotovActive(boolean active) {
+        ClassLoader loader = this.molotovServerLoader;
+        int slot = this.molotovSlot;
+        if (this.molotovInstalled && loader != null && slot >= 0) {
+            NativeHookInstaller.setSlotActive(loader, slot, active);
+        }
     }
 
     private static BlockPos blockPos(Location location) {
@@ -691,6 +719,9 @@ public final class TavernItemCompat implements ItemCompatBridge {
             BiPredicate<org.bukkit.entity.LivingEntity, Object> onPortion,
             Supplier<BiConsumer<Player, Object>> onShakerTick) {
         ClassLoader serverLoader = ItemStack.class.getClassLoader();
+        int beginSlot = NativeHookInstaller.allocateSlot(serverLoader, KEY_NPC_BEGIN);
+        int preserveSlot = NativeHookInstaller.allocateSlot(serverLoader, KEY_NPC_PRESERVE);
+        int tickSlot = NativeHookInstaller.allocateSlot(serverLoader, KEY_SHAKER_TICK);
         BiFunction<org.bukkit.entity.LivingEntity, Object, Function<Throwable, Object>> wrappedBegin = (actor, nativeStack) -> {
             Function<Throwable, org.bukkit.inventory.ItemStack> end = onFinish.apply(actor, nativeStack);
             if (end == null) {
@@ -707,9 +738,10 @@ public final class TavernItemCompat implements ItemCompatBridge {
                 active.accept(player, nativeStack);
             }
         };
-        NativeHookInstaller.bind(serverLoader, KEY_NPC_BEGIN, wrappedBegin);
-        NativeHookInstaller.bind(serverLoader, KEY_NPC_PRESERVE, onPortion);
-        NativeHookInstaller.bind(serverLoader, KEY_SHAKER_TICK, wrappedShakerTick);
+        NativeHookInstaller.bindSlot(serverLoader, beginSlot, wrappedBegin);
+        NativeHookInstaller.bindSlot(serverLoader, preserveSlot, onPortion);
+        NativeHookInstaller.bindSlot(serverLoader, tickSlot, wrappedShakerTick);
+        NativeHookInstaller.setSlotActive(serverLoader, tickSlot, false);
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicInteger applied = new AtomicInteger();
@@ -732,27 +764,43 @@ public final class TavernItemCompat implements ItemCompatBridge {
                 })
                 .type(named("net.minecraft.world.item.ItemStack"))
                 .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(NpcFinishAdvice.class).on(named("finishUsingItem").and(takesArguments(2))))
-                        .visit(Advice.to(NpcPortionAdvice.class).on(named("consume").and(takesArguments(2))
-                                .and(takesArgument(0, int.class))
-                                .and(takesArgument(1, named("net.minecraft.world.entity.LivingEntity")))))
-                        .visit(Advice.to(ShakerTickAdvice.class).on(named("onUseTick").and(takesArguments(3)))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, beginSlot).to(NpcFinishAdvice.class)
+                                .on(named("finishUsingItem").and(takesArguments(2))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, preserveSlot).to(NpcPortionAdvice.class)
+                                .on(named("consume").and(takesArguments(2))
+                                        .and(takesArgument(0, int.class))
+                                        .and(takesArgument(1, named("net.minecraft.world.entity.LivingEntity")))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, tickSlot).to(ShakerTickAdvice.class)
+                                .on(named("onUseTick").and(takesArguments(3)))))
                 .installOn(instrumentation);
         if (failure.get() != null || applied.get() != 1) {
             transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            NativeHookInstaller.unbind(serverLoader, KEY_NPC_BEGIN, wrappedBegin);
-            NativeHookInstaller.unbind(serverLoader, KEY_NPC_PRESERVE, onPortion);
-            NativeHookInstaller.unbind(serverLoader, KEY_SHAKER_TICK, wrappedShakerTick);
+            NativeHookInstaller.unbindSlot(serverLoader, beginSlot, wrappedBegin);
+            NativeHookInstaller.unbindSlot(serverLoader, preserveSlot, onPortion);
+            NativeHookInstaller.unbindSlot(serverLoader, tickSlot, wrappedShakerTick);
             throw new IllegalStateException("NPC drink advice not fully installed", failure.get());
         }
+        this.npcServerLoader = serverLoader;
+        this.shakerTickSlot = tickSlot;
+        this.npcInstalled = true;
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_NPC_BEGIN, wrappedBegin);
-            NativeHookInstaller.unbind(serverLoader, KEY_NPC_PRESERVE, onPortion);
-            NativeHookInstaller.unbind(serverLoader, KEY_SHAKER_TICK, wrappedShakerTick);
+            this.npcInstalled = false;
+            NativeHookInstaller.unbindSlot(serverLoader, beginSlot, wrappedBegin);
+            NativeHookInstaller.unbindSlot(serverLoader, preserveSlot, onPortion);
+            NativeHookInstaller.unbindSlot(serverLoader, tickSlot, wrappedShakerTick);
             if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
                 throw new IllegalStateException("NPC drink advice reset rejected");
             }
         };
+    }
+
+    @Override
+    public void setShakerTickActive(boolean active) {
+        ClassLoader loader = this.npcServerLoader;
+        int slot = this.shakerTickSlot;
+        if (this.npcInstalled && loader != null && slot >= 0) {
+            NativeHookInstaller.setSlotActive(loader, slot, active);
+        }
     }
 
     @Override
@@ -1079,9 +1127,12 @@ public final class TavernItemCompat implements ItemCompatBridge {
 
     public static final class MolotovDamageAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
-        public static boolean enter(@Advice.This Object entity) {
-            Object marker = NativeHookRegistry.get(KEY_MOLOTOV_MARKER);
-            if (!(marker instanceof NamespacedKey key)) {
+        public static boolean enter(@Advice.This Object entity, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (!(raw instanceof Object[] binding) || binding.length < 1 || !(binding[0] instanceof NamespacedKey key)) {
                 return false;
             }
             Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
@@ -1094,10 +1145,15 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public static final class MolotovHitAdvice {
         @Advice.OnMethodExit
         @SuppressWarnings("unchecked")
-        public static void exit(@Advice.This Object entity) {
+        public static void exit(@Advice.This Object entity, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return;
+            }
             try {
-                Object marker = NativeHookRegistry.get(KEY_MOLOTOV_MARKER);
-                if (!(marker instanceof NamespacedKey key)) {
+                Object raw = NativeHookRegistry.getSlot(slot);
+                if (!(raw instanceof Object[] binding) || binding.length < 2
+                        || !(binding[0] instanceof NamespacedKey key)
+                        || !(binding[1] instanceof Consumer<?> handler)) {
                     return;
                 }
                 Entity bukkit = ((net.minecraft.world.entity.Entity) entity).getBukkitEntity();
@@ -1106,10 +1162,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
                         || !projectile.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) {
                     return;
                 }
-                Object handler = NativeHookRegistry.get(KEY_MOLOTOV_HIT);
-                if (handler instanceof Consumer<?>) {
-                    ((Consumer<org.bukkit.entity.Projectile>) handler).accept(projectile);
-                }
+                ((Consumer<org.bukkit.entity.Projectile>) handler).accept(projectile);
             } catch (Throwable error) {
                 Bukkit.getLogger().log(java.util.logging.Level.SEVERE, "Native molotov hit callback failed", error);
             }
@@ -1119,15 +1172,18 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public static final class NpcFinishAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Function enter(@Advice.This Object stack, @Advice.Argument(1) Object nativeActor) {
-            if (nativeActor == null) {
+        public static Function enter(@Advice.This Object stack,
+                                     @Advice.Argument(1) Object nativeActor,
+                                     @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || nativeActor == null
+                    || nativeActor instanceof net.minecraft.world.entity.player.Player) {
                 return null;
             }
             Entity value = ((net.minecraft.world.entity.Entity) nativeActor).getBukkitEntity();
-            if (!(value instanceof org.bukkit.entity.LivingEntity actor) || actor instanceof Player) {
+            if (!(value instanceof org.bukkit.entity.LivingEntity actor)) {
                 return null;
             }
-            Object callback = NativeHookRegistry.get(KEY_NPC_BEGIN);
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof BiFunction begin)) {
                 return null;
             }
@@ -1154,15 +1210,17 @@ public final class TavernItemCompat implements ItemCompatBridge {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static boolean enter(@Advice.This Object stack,
                                     @Advice.Argument(0) int count,
-                                    @Advice.Argument(1) Object nativeActor) {
-            if (count != 1 || nativeActor == null) {
+                                    @Advice.Argument(1) Object nativeActor,
+                                    @HookSlot int slot) {
+            if (count != 1 || (NativeHookRegistry.activeMask & (1L << slot)) == 0L || nativeActor == null
+                    || nativeActor instanceof net.minecraft.world.entity.player.Player) {
                 return false;
             }
             Entity value = ((net.minecraft.world.entity.Entity) nativeActor).getBukkitEntity();
-            if (!(value instanceof org.bukkit.entity.LivingEntity actor) || actor instanceof Player) {
+            if (!(value instanceof org.bukkit.entity.LivingEntity actor)) {
                 return false;
             }
-            Object callback = NativeHookRegistry.get(KEY_NPC_PRESERVE);
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiPredicate predicate && predicate.test(actor, stack);
         }
     }
@@ -1170,11 +1228,13 @@ public final class TavernItemCompat implements ItemCompatBridge {
     public static final class ShakerTickAdvice {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.This Object stack, @Advice.Argument(1) Object nativeActor) {
-            if (nativeActor == null) {
+        public static void enter(@Advice.This Object stack,
+                                 @Advice.Argument(1) Object nativeActor,
+                                 @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L || nativeActor == null) {
                 return;
             }
-            Object callback = NativeHookRegistry.get(KEY_SHAKER_TICK);
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (!(callback instanceof BiConsumer tick)) {
                 return;
             }

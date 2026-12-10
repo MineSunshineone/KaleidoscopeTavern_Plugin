@@ -48,8 +48,16 @@ public final class BarrelController extends WorkstationController {
     private void renderContents() {
         if (blockEntity.world == null) return;
         boolean refresh = renderDirty;
-        if (refresh) renderDirty = !contentsElement.rebuild(inputs, fluid, fluidAmount, brew.open && !legacy && !recoverInputs && blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false));
-        if (refresh || ++renderTick % 3 == 0 && contentsElement.display.hasViewers()) contentsElement.animate(((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime());
+        if (refresh) {
+            renderDirty = !contentsElement.rebuild(inputs, fluid, fluidAmount,
+                    brew.open && !legacy && !recoverInputs && blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false));
+            contentsElement.animate(((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime());
+            return;
+        }
+        if (!contentsElement.animates()) return;
+        if (++renderTick % 3 == 0 && contentsElement.display.hasViewers()) {
+            contentsElement.animate(((org.bukkit.World) blockEntity.world.world().platformWorld()).getGameTime());
+        }
     }
     private KaleidoscopeTavernPlugin tavern() { return (KaleidoscopeTavernPlugin) plugin; }
     public boolean isOpen() { return brew.open; }

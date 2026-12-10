@@ -2,6 +2,8 @@ package ict.minesunshineone.tavern.block.entity;
 
 import ict.minesunshineone.tavern.compat.ClientTickCompat;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -15,18 +17,24 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 
-/** Reuses rack display-tick sampling; only original vanilla particle providers are sent. */
+/** Reuses rack display-tick sampling with lock-free Long2ObjectOpenHashMap snapshots (zero Long boxing). */
 public final class IncenseParticles implements Listener, AutoCloseable {
-    private record Entry(Object owner, Particle particle, double offset, double range) { }
+    private record Entry(BlockPos pos, Object owner, Particle particle, double offset, double range) { }
+
+    private static final class WorldState {
+        final Long2ObjectOpenHashMap<Map<BlockPos, Entry>> mutable = new Long2ObjectOpenHashMap<>();
+        volatile Long2ObjectOpenHashMap<Entry[]> snapshot = new Long2ObjectOpenHashMap<>(0);
+    }
 
     private final KaleidoscopeTavernPlugin plugin;
-    private final Map<UUID, ConcurrentMap<Long, ConcurrentMap<BlockPos, Entry>>> sources = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, WorldState> worlds = new ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicInteger activeCount = new java.util.concurrent.atomic.AtomicInteger();
     private final AutoCloseable tickHandle;
     private volatile boolean closed;
 
     public IncenseParticles(KaleidoscopeTavernPlugin plugin) {
         this.plugin = plugin;
-        this.tickHandle = ClientTickCompat.register(plugin, this::tickPlayer);
+        this.tickHandle = ClientTickCompat.register(plugin, () -> !this.closed && this.activeCount.get() > 0, this::tickPlayer);
     }
 
     public boolean active() { return !this.closed && this.plugin.isEnabled(); }
@@ -38,34 +46,66 @@ public final class IncenseParticles implements Listener, AutoCloseable {
     public void update(UUID world, BlockPos pos, Object owner, boolean open, Particle particle, double offset, double range) {
         if (this.closed) return;
         boolean show = open && particle != null;
-        this.sources.compute(world, (id, chunks) -> {
-            if (chunks == null) { if (!show) return null; chunks = new ConcurrentHashMap<>(); }
-            chunks.compute(chunk(pos.x() >> 4, pos.z() >> 4), (key, positions) -> {
-                if (positions == null) { if (!show) return null; positions = new ConcurrentHashMap<>(); }
-                positions.compute(pos, (spot, previous) -> show && !this.closed
-                        ? new Entry(owner, particle, offset, range)
-                        : previous != null && previous.owner == owner ? null : previous);
-                return positions.isEmpty() ? null : positions;
-            });
-            return chunks.isEmpty() ? null : chunks;
-        });
-        if (this.closed) this.sources.clear();
+        WorldState state = show
+                ? this.worlds.computeIfAbsent(world, ignored -> new WorldState())
+                : this.worlds.get(world);
+        if (state == null) return;
+        long key = chunk(pos.x() >> 4, pos.z() >> 4);
+        int delta = 0;
+        boolean changed = false;
+        synchronized (state) {
+            if (this.closed) return;
+            Map<BlockPos, Entry> positions = state.mutable.get(key);
+            if (show) {
+                if (positions == null) {
+                    positions = new HashMap<>(2);
+                    state.mutable.put(key, positions);
+                }
+                if (positions.put(pos, new Entry(pos, owner, particle, offset, range)) == null) {
+                    delta = 1;
+                }
+                changed = true;
+            } else if (positions != null) {
+                Entry previous = positions.get(pos);
+                if (previous != null && previous.owner == owner) {
+                    positions.remove(pos);
+                    delta = -1;
+                    changed = true;
+                    if (positions.isEmpty()) {
+                        state.mutable.remove(key);
+                    }
+                }
+            }
+            if (changed) {
+                Long2ObjectOpenHashMap<Entry[]> next = new Long2ObjectOpenHashMap<>(state.mutable.size());
+                var iterator = state.mutable.long2ObjectEntrySet().fastIterator();
+                while (iterator.hasNext()) {
+                    var entry = iterator.next();
+                    next.put(entry.getLongKey(), entry.getValue().values().toArray(Entry[]::new));
+                }
+                state.snapshot = next;
+            }
+        }
+        if (delta != 0) {
+            this.activeCount.addAndGet(delta);
+        }
     }
 
     private void tickPlayer(Player player) {
-        if (!active() || this.sources.isEmpty() || !Bukkit.isOwnedByCurrentRegion(player)) return;
-        var chunks = this.sources.get(player.getWorld().getUID());
-        if (chunks == null) return;
+        if (!active() || this.activeCount.get() <= 0 || !Bukkit.isOwnedByCurrentRegion(player)) return;
+        WorldState state = this.worlds.get(player.getWorld().getUID());
+        if (state == null) return;
+        Long2ObjectOpenHashMap<Entry[]> chunks = state.snapshot;
+        if (chunks.isEmpty()) return;
         var point = player.getLocation();
         int x = point.getBlockX(), y = point.getBlockY(), z = point.getBlockZ();
         var random = ThreadLocalRandom.current();
         for (int cx = (x - 31) >> 4; cx <= (x + 31) >> 4; cx++) {
             for (int cz = (z - 31) >> 4; cz <= (z + 31) >> 4; cz++) {
-                var positions = chunks.get(chunk(cx, cz));
-                if (positions == null) continue;
-                for (var value : positions.entrySet()) {
-                    var pos = value.getKey();
-                    var entry = value.getValue();
+                Entry[] entries = chunks.get(chunk(cx, cz));
+                if (entries == null) continue;
+                for (Entry entry : entries) {
+                    BlockPos pos = entry.pos;
                     int sampled = DisplayTickSampling.sample(pos.x() - x, pos.y() - y, pos.z() - z, random);
                     for (int index = 0; index < sampled && !this.closed; index++) {
                         for (int particle = 0; particle < 5; particle++) {
@@ -84,7 +124,8 @@ public final class IncenseParticles implements Listener, AutoCloseable {
     @Override
     public void close() {
         this.closed = true;
-        this.sources.clear();
+        this.activeCount.set(0);
+        this.worlds.clear();
         try {
             this.tickHandle.close();
         } catch (Exception ignored) { }

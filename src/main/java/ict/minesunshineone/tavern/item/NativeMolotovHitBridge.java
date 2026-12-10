@@ -11,6 +11,10 @@ public final class NativeMolotovHitBridge implements AutoCloseable {
         this.handle = ItemCompatBridge.INSTANCE.installMolotovHit(onHit);
     }
 
+    public void setActive(boolean active) {
+        ItemCompatBridge.INSTANCE.setMolotovActive(active);
+    }
+
     @Override
     public void close() {
         try {

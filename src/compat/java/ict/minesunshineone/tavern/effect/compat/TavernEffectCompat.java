@@ -652,6 +652,7 @@ public final class TavernEffectCompat implements EffectCompatBridge {
     public WaterWalkingHandle installWaterWalking(ClassLoader pluginLoader, BiFunction<Object, Object, Object> handler) {
         ConcurrentMap<UUID, BiFunction<Object, Object, Object>> handlers;
         AtomicBoolean installed;
+        Field activeField;
         try {
             Class<?> actorClass = Class.forName(WATER_TARGET);
             Class<?> vectorClass = Class.forName("net.minecraft.world.phys.Vec3");
@@ -662,9 +663,11 @@ public final class TavernEffectCompat implements EffectCompatBridge {
             Class<?> bridge = injectBridge(pluginLoader, actorClass.getClassLoader(), WATER_BRIDGE);
             handlers = (ConcurrentMap<UUID, BiFunction<Object, Object, Object>>) bridge.getField("handlers").get(null);
             installed = (AtomicBoolean) bridge.getField("installed").get(null);
+            activeField = bridge.getField("active");
             if (!handlers.isEmpty()) {
                 throw new IllegalStateException("A water walking callback is already active");
             }
+            activeField.setBoolean(null, false);
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot bind native water walking", error);
         }
@@ -708,8 +711,16 @@ public final class TavernEffectCompat implements EffectCompatBridge {
         return new WaterWalkingHandle() {
             private volatile boolean closed;
 
+            private void syncActive() {
+                try {
+                    activeField.setBoolean(null, !handlers.isEmpty());
+                } catch (IllegalAccessException error) {
+                    throw new IllegalStateException("Cannot toggle WaterWalkingBridge.active", error);
+                }
+            }
+
             @Override
-            public void active(UUID id, boolean value) {
+            public synchronized void active(UUID id, boolean value) {
                 if (!this.closed && value) {
                     handlers.put(id, handler);
                     if (this.closed) {
@@ -718,11 +729,13 @@ public final class TavernEffectCompat implements EffectCompatBridge {
                 } else {
                     handlers.remove(id, handler);
                 }
+                syncActive();
             }
 
             @Override
-            public void disableAll() {
+            public synchronized void disableAll() {
                 handlers.entrySet().removeIf(entry -> entry.getValue() == handler);
+                syncActive();
             }
 
             @Override
@@ -731,7 +744,7 @@ public final class TavernEffectCompat implements EffectCompatBridge {
             }
 
             @Override
-            public void close() {
+            public synchronized void close() {
                 if (this.closed) {
                     return;
                 }
