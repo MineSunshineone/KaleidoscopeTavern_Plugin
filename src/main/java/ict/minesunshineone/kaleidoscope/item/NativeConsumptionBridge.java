@@ -1,9 +1,16 @@
 package ict.minesunshineone.kaleidoscope.item;
 
+import ict.minesunshineone.kaleidoscope.util.BridgeBytecode;
+import net.minecraft.world.entity.Entity;
+import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.ByteBuddyAgent;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
+import net.momirealms.craftengine.libraries.bytebuddy.dynamic.ClassFileLocator;
+import net.momirealms.craftengine.libraries.bytebuddy.dynamic.loading.ClassLoadingStrategy;
+import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
+import net.momirealms.craftengine.libraries.bytebuddy.pool.TypePool;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
@@ -11,31 +18,39 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
+
 import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Method;
-import java.util.*;
-import java.util.concurrent.atomic.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.BiFunction;
-import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.*;
+import java.util.function.Function;
+
+import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
+import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
 /** JDK callback types cross plugin loaders; the native interceptor never links an addon class. */
 public final class NativeConsumptionBridge implements AutoCloseable {
     private record Handler(Plugin plugin, BiConsumer<LivingEntity, ItemStack> callback) { }
-    private record PluginAccess(Method dispatcher, Method handler, Method nesting, Method after, Method lunchBag, Method before) { }
+    private record PluginAccess(Method dispatcher, Method handler, Method nesting, Method after) { }
     private static final ClassValue<PluginAccess> ACCESS = new ClassValue<>() {
         @Override protected PluginAccess computeValue(Class<?> type) {
             return new PluginAccess(
                     optionalMethod(type, "ictNativeConsumptionDispatcher"),
                     optionalMethod(type, "ictNativeConsumptionHandler"),
                     optionalMethod(type, "ictNativeConsumptionNesting"),
-                    optionalMethod(type, "ictNativeConsumptionAfter"),
-                    optionalMethod(type, "ictLunchBagHandler"),
-                    optionalMethod(type, "ictNativeConsumptionBefore"));
+                    optionalMethod(type, "ictNativeConsumptionAfter"));
         }
     };
+    private static final String LOOKUP_CLASS = NativeConsumptionLookup.class.getName();
     private final Plugin owner;
     private final BiConsumer<LivingEntity, ItemStack> callback;
     private final Control control;
@@ -81,7 +96,6 @@ public final class NativeConsumptionBridge implements AutoCloseable {
     public BiConsumer<LivingEntity, ItemStack> nativeHandler() { return !closed && owner.isEnabled() ? callback : null; }
     public Function<LivingEntity, AutoCloseable> nativeNesting() { return control != null && control.installed.get() ? control::beginNested : null; }
     public BiFunction<LivingEntity, ItemStack, Boolean> nativeGate() { return control != null && control.installed.get() ? control::gate : null; }
-    public BiFunction<LivingEntity, ItemStack, Object> nativeEnter() { return control != null && control.installed.get() ? control::enter : null; }
     @SuppressWarnings("unchecked")
     public static AutoCloseable nested(LivingEntity actor) {
         for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
@@ -103,6 +117,21 @@ public final class NativeConsumptionBridge implements AutoCloseable {
             }
         }
     }
+    private static void ensureLookupLoaded() {
+        ClassLoader serverLoader = net.minecraft.world.item.ItemStack.class.getClassLoader();
+        synchronized (serverLoader) {
+            try {
+                Class.forName(LOOKUP_CLASS, false, serverLoader);
+            } catch (ClassNotFoundException missing) {
+                ClassFileLocator locator = BridgeBytecode.locator(NativeConsumptionBridge.class.getClassLoader());
+                new ByteBuddy()
+                        .redefine(TypePool.Default.of(locator).describe(LOOKUP_CLASS).resolve(), locator)
+                        .make()
+                        .load(serverLoader, ClassLoadingStrategy.Default.INJECTION)
+                        .getLoaded();
+            }
+        }
+    }
     private static final class Control implements BiConsumer<LivingEntity, ItemStack>, AutoCloseable {
         private final AtomicBoolean installed = new AtomicBoolean(true);
         private final Plugin schedulerOwner = Objects.requireNonNull(Bukkit.getPluginManager().getPlugin("CraftEngine"));
@@ -121,25 +150,8 @@ public final class NativeConsumptionBridge implements AutoCloseable {
             catch (RuntimeException error) { schedulerOwner.getLogger().log(java.util.logging.Level.SEVERE, "CE non-player consume function failed", error); return true; }
             finally { active.remove(actor.getUniqueId()); if (active.isEmpty()) processing.remove(); }
         }
-        @SuppressWarnings("unchecked")
-        Object enter(LivingEntity actor, ItemStack food) {
-            if (!(actor instanceof Player) && !gate(actor, food)) return Boolean.FALSE;
-            Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
-            if (kitchen != null && kitchen.isEnabled()) {
-                PluginAccess access = ACCESS.get(kitchen.getClass());
-                Object lunchBag = invoke(kitchen, access.lunchBag);
-                if (lunchBag instanceof BiFunction<?, ?, ?> handler) {
-                    Object replacement = ((BiFunction<LivingEntity, ItemStack, ItemStack>) handler).apply(actor, food);
-                    if (replacement instanceof ItemStack stack) return stack;
-                }
-                Object before = invoke(kitchen, access.before);
-                if (before instanceof BiConsumer<?, ?> consumer) {
-                    ((BiConsumer<LivingEntity, ItemStack>) consumer).accept(actor, food);
-                }
-            }
-            return null;
-        }
         Control() {
+            ensureLookupLoaded();
             Instrumentation agent;
             try { agent = ByteBuddyAgent.getInstrumentation(); }
             catch (IllegalStateException unavailable) { agent = ByteBuddyAgent.install(); }
@@ -200,37 +212,29 @@ public final class NativeConsumptionBridge implements AutoCloseable {
         public static boolean enter(@Advice.This Object nativeStack, @Advice.Argument(1) Object nativeActor,
                                     @Advice.Local("actor") LivingEntity actor, @Advice.Local("food") ItemStack food,
                                     @Advice.Local("replacement") ItemStack replacement) throws ReflectiveOperationException {
-            org.bukkit.entity.Entity bukkit = ((net.minecraft.world.entity.Entity) nativeActor).getBukkitEntity();
+            org.bukkit.entity.Entity bukkit = ((Entity) nativeActor).getBukkitEntity();
             if (bukkit instanceof LivingEntity living) {
                 actor = living;
                 food = CraftItemStack.asBukkitCopy((net.minecraft.world.item.ItemStack) nativeStack);
-                Plugin owner = Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");
-                if (owner != null) {
-                    Object enterHandler = owner.getClass().getMethod("ictNativeConsumptionEnter").invoke(owner);
-                    if (enterHandler instanceof BiFunction handler) {
-                        Object outcome = handler.apply(actor, food);
-                        if (outcome == Boolean.FALSE) return true;
-                        if (outcome instanceof ItemStack stack) {
-                            replacement = stack;
-                            return true;
+                if (!(actor instanceof Player)) {
+                    for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
+                        if (!plugin.getName().startsWith("Kaleidoscope")) continue;
+                        Object gate = NativeConsumptionLookup.invoke(plugin, NativeConsumptionLookup.GATE);
+                        if (gate instanceof BiFunction handler) {
+                            if (Boolean.FALSE.equals(handler.apply(actor, food))) return true;
+                            break;
                         }
-                        return false;
                     }
                 }
-                for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
-                    if (!plugin.getName().startsWith("Kaleidoscope")) continue;
-                    Object enterHandler;
-                    try { enterHandler = plugin.getClass().getMethod("ictNativeConsumptionEnter").invoke(plugin); }
-                    catch (NoSuchMethodException unrelated) { continue; }
-                    if (enterHandler instanceof BiFunction handler) {
-                        Object outcome = handler.apply(actor, food);
-                        if (outcome == Boolean.FALSE) return true;
-                        if (outcome instanceof ItemStack stack) {
-                            replacement = stack;
-                            return true;
-                        }
-                        return false;
+                Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
+                if (kitchen != null && kitchen.isEnabled()) {
+                    Object lunchBag = NativeConsumptionLookup.invoke(kitchen, NativeConsumptionLookup.LUNCH_BAG);
+                    if (lunchBag instanceof BiFunction handler) {
+                        replacement = (ItemStack) handler.apply(actor, food);
+                        if (replacement != null) return true;
                     }
+                    Object before = NativeConsumptionLookup.invoke(kitchen, NativeConsumptionLookup.BEFORE);
+                    if (before instanceof BiConsumer consumer) consumer.accept(actor, food);
                 }
             }
             return false;
@@ -246,17 +250,10 @@ public final class NativeConsumptionBridge implements AutoCloseable {
                 return;
             }
             if (actor == null || food == null) return;
-            // Inlined server code only names Bukkit/JDK types; disabled owners retain the shared dispatcher until its last handler closes.
-            Plugin owner = Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");
-            if (owner != null) {
-                Object dispatcher = owner.getClass().getMethod("ictNativeConsumptionDispatcher").invoke(owner);
-                if (dispatcher instanceof BiConsumer consumer) { consumer.accept(actor, food); return; }
-            }
+            // Inlined server code only names server/Bukkit/JDK types; disabled owners retain the shared dispatcher until its last handler closes.
             for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
                 if (!plugin.getName().startsWith("Kaleidoscope")) continue;
-                Object dispatcher;
-                try { dispatcher = plugin.getClass().getMethod("ictNativeConsumptionDispatcher").invoke(plugin); }
-                catch (NoSuchMethodException unrelated) { continue; }
+                Object dispatcher = NativeConsumptionLookup.invoke(plugin, NativeConsumptionLookup.DISPATCHER);
                 if (dispatcher instanceof BiConsumer consumer) { consumer.accept(actor, food); return; }
             }
         }
