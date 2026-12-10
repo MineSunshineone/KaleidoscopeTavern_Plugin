@@ -1,6 +1,8 @@
 package ict.minesunshineone.tavern.block.behavior;
 
+import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import ict.minesunshineone.tavern.block.entity.StringLightsController;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
 import net.momirealms.craftengine.bukkit.api.event.*;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -20,8 +22,7 @@ public final class StringLightsEvents implements Listener {
         String id = event.getEntity().getPersistentDataContainer().get(BukkitFurnitureManager.FURNITURE_KEY, PersistentDataType.STRING);
         if (id == null || !StringLightRules.light(id)) return;
         // RemovalReason is set before this event; unloads and dimension transfers must retain the real lamp block.
-        net.minecraft.world.entity.Entity.RemovalReason removal = ((net.minecraft.world.entity.Entity) BukkitAdaptor.adapt(event.getEntity()).minecraftEntity()).getRemovalReason();
-        if (removal == null || !removal.shouldDestroy()) return;
+        if (!BlockCompatBridge.INSTANCE.shouldDestroyRemovalReason(event.getEntity())) return;
         var location = event.getEntity().getLocation();
         var controller = StringLightsController.at(location);
         if (controller == null) StringLightsController.cleanupUnlinked(location);
@@ -39,6 +40,6 @@ public final class StringLightsEvents implements Listener {
         var controller = event.furniture().controller.get(StringLightsController.class, 0);
         if (controller == null) return;
         if (!controller.owned() || !Bukkit.isOwnedByCurrentRegion(event.player()) || !BukkitCraftEngine.instance().antiGriefProvider().test(event.player(), Flag.BREAK, controller.anchor())) event.setCancelled(true);
-        if (!Boolean.TRUE.equals(event.location().getWorld().getGameRuleValue(GameRules.BLOCK_DROPS))) event.setDropItems(false);
+        if (!GameRuleCompat.blockDrops(event.location().getWorld())) event.setDropItems(false);
     }
 }

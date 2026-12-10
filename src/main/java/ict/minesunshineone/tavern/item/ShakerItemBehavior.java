@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import ict.minesunshineone.tavern.block.entity.DrinkController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -89,7 +89,7 @@ public final class ShakerItemBehavior extends BlockItemBehavior {
         if(!committed)return InteractionResult.FAIL;
         if(!active.getAsBoolean())return InteractionResult.SUCCESS_AND_CANCEL;
         world.playSound(location, "minecraft:item.bottle.fill", org.bukkit.SoundCategory.BLOCKS, 1, 1);
-        world.spawnParticle(org.bukkit.Particle.EFFECT, location.add(0.5, 0.5, 0.5), 20, 0.1, 0.1, 0.1, 0.5, new org.bukkit.Particle.Spell(org.bukkit.Color.WHITE, 1));
+        ItemCompatBridge.INSTANCE.spawnEffectParticle(world, location.add(0.5, 0.5, 0.5), 20, 0.1, 0.1, 0.1, 0.5, org.bukkit.Color.WHITE, 1f);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
     private static boolean known(Location location){return location.getWorld().isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)&&Bukkit.isOwnedByCurrentRegion(location);}

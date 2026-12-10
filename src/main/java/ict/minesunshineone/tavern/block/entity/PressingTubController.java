@@ -1,9 +1,9 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.block.entity.WorkstationController;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedEntityOutput;
+import net.kaleidoscope.lib.block.WorkstationController;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedEntityOutput;
 import ict.minesunshineone.tavern.block.entity.render.PressingTubContents;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.PressingTank;
@@ -121,7 +121,7 @@ public final class PressingTubController extends WorkstationController {
         feedback("minecraft:block.wood.fall", ingredient.asOne());
         if (!plugin.getConfig().getBoolean("pressing-tub-drop-contents-on-non-juiceable", true)) return;
         ItemStack dropped = ingredient.clone();
-        if (!Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS))){inputs.clear();changed();return;}
+        if (!net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())){inputs.clear();changed();return;}
         int directions = Math.min(8, dropped.getAmount());
         var random = ThreadLocalRandom.current();
         var outputs=new ArrayList<PreparedEntityOutput.Output>();
@@ -133,7 +133,7 @@ public final class PressingTubController extends WorkstationController {
             outputs.add(new PreparedEntityOutput.Output(spawn,dropped.asQuantity(count),entity->{entity.setPickupDelay(10);entity.setVelocity(velocity);}));
         }
         var before=copyItems(inputs);var sourceWorld=blockEntity.world;var state=blockEntity.blockState;String fluid=tank.fluid();int amount=tank.amount();
-        java.util.function.BooleanSupplier same=()->present()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&before.equals(inputs)&&fluid.equals(tank.fluid())&&amount==tank.amount()&&Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS));
+        java.util.function.BooleanSupplier same=()->present()&&blockEntity.world==sourceWorld&&blockEntity.blockState==state&&before.equals(inputs)&&fluid.equals(tank.fluid())&&amount==tank.amount()&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world());
         scattering=true;boolean done;
         try{done=PreparedEntityOutput.giveAll(outputs,plugin,same,()->{if(!same.getAsBoolean())return false;inputs.clear();return true;});}finally{scattering=false;}
         if(done)changed();
@@ -203,7 +203,7 @@ public final class PressingTubController extends WorkstationController {
     public void suppressDrops(boolean suppress) { suppressDrops = suppress; }
     @Override public void onRemove() {
         contents.display.deactivate();
-        if (suppressDrops || blockEntity.world != null && !Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS))) { inputs.clear(); outputs.clear(); }
+        if (suppressDrops || blockEntity.world != null && !net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())) { inputs.clear(); outputs.clear(); }
         // The original drops raw ingredients, but discards tank fluid when broken.
         super.onRemove();
     }

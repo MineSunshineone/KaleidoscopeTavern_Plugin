@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.core.block.BlockDefinition;
 
 /** Source counters have full-block collision and neither a seat nor waterlogging. */

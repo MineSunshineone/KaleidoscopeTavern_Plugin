@@ -95,7 +95,7 @@ public final class ShakerMigration {
         return Objects.equals(plain(emission),configured);
     }
     private static Path inside(Path root,String path)throws IOException{Path file=root.resolve(path).toRealPath();if(!file.startsWith(root))throw new IOException("Shaker configuration points outside pack");return file;}
-    private static YamlConfiguration load(String text)throws IOException{return ict.minesunshineone.kaleidoscope.util.CeYaml.load(text);}
+    private static YamlConfiguration load(String text)throws IOException{return net.kaleidoscope.lib.util.CeYaml.load(text);}
     private static Object plain(Object value){if(value instanceof ConfigurationSection section)return plain(section.getValues(false));if(value instanceof Map<?,?> map){var result=new LinkedHashMap<String,Object>();map.forEach((key,item)->result.put(key.toString(),plain(item)));return result;}if(value instanceof List<?> list)return list.stream().map(ShakerMigration::plain).collect(java.util.stream.Collectors.toCollection(ArrayList::new));return value;}
     private static boolean consumeFunctions(Object expected,Object actual){
         if(Objects.equals(expected,actual))return true;if(!(expected instanceof List<?> functions)||functions.size()!=2)return false;

@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.addons.block.ShapeStateCache;
+import net.kaleidoscope.lib.block.ShapeStateCache;
 import ict.minesunshineone.tavern.block.entity.StoolBodyRules;
 import ict.minesunshineone.tavern.block.entity.SofaRules;
 import ict.minesunshineone.tavern.block.entity.StepladderRules;

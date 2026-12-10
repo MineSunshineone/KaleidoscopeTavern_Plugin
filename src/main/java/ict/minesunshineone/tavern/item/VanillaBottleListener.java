@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.item.behavior.BlockItemBehavior;

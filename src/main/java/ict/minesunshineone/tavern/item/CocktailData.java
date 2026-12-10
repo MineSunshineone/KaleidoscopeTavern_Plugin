@@ -1,13 +1,10 @@
 package ict.minesunshineone.tavern.item;
 
 import com.google.gson.*;
-import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.CustomModelData;
-import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -28,7 +25,7 @@ public final class CocktailData {
         for (ItemStack ingredient : ingredients) {
             if (ingredient.getItemMeta() instanceof PotionMeta potion) {
                 colors.add(0xffffff);
-                for (var effect : potion.getAllEffects()) effects.add(new Effect(effect.getType().getKey().toString(),
+                for (var effect : TavernDataComponents.allPotionEffects(potion)) effects.add(new Effect(effect.getType().getKey().toString(),
                         Math.max(1, effect.getDuration() / 20 * 20), effect.getAmplifier(), 1));
                 continue;
             }
@@ -40,9 +37,7 @@ public final class CocktailData {
         List<Effect> merged = MixologyRules.merge(effects);
         String snapshot = encode(merged);
         drink.editMeta(meta -> meta.getPersistentDataContainer().set(EFFECTS, PersistentDataType.STRING, snapshot));
-        var previous=drink.getData(DataComponentTypes.CUSTOM_MODEL_DATA);var model=CustomModelData.customModelData().addColors(List.of(Color.fromRGB(MixologyRules.mixColors(colors))));
-        if(previous!=null){model.addFloats(previous.floats()).addFlags(previous.flags()).addStrings(previous.strings());if(previous.colors().size()>1)model.addColors(previous.colors().subList(1,previous.colors().size()));}
-        drink.setData(DataComponentTypes.CUSTOM_MODEL_DATA,model.build());
+        TavernDataComponents.setFirstCustomModelColor(drink, MixologyRules.mixColors(colors));
         return drink;
     }
     public static List<Effect> effects(KaleidoscopeTavernPlugin plugin, ItemStack item) {
@@ -90,7 +85,7 @@ public final class CocktailData {
         return List.copyOf(effects);
     }
     private static void validate(Effect effect) {
-        if (NamespacedKey.fromString(effect.id()) == null || effect.ticks() < 1 || effect.ticks() > ict.minesunshineone.kaleidoscope.effect.EffectClock.MAX_TICKS
+        if (NamespacedKey.fromString(effect.id()) == null || effect.ticks() < 1 || effect.ticks() > net.kaleidoscope.lib.effect.EffectClock.MAX_TICKS
                 || effect.amplifier() < 0 || effect.amplifier() > 255 || !Double.isFinite(effect.probability())
                 || effect.probability() < 0 || effect.probability() > 1) throw new IllegalArgumentException("Invalid cocktail effect");
     }

@@ -1,10 +1,10 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectEntities;
-import ict.minesunshineone.kaleidoscope.effect.TrackedLivingEffect;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.effect.EffectEntities;
+import net.kaleidoscope.lib.effect.TrackedLivingEffect;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.CropBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
@@ -15,13 +15,10 @@ import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.plugin.config.*;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
 import net.momirealms.craftengine.core.util.Key;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
-import net.minecraft.world.level.block.CropBlock;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.*;
-import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.util.BoundingBox;
 import java.nio.file.Path;
 import java.util.*;
@@ -68,7 +65,7 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
         var data=block.getBlockData();var custom=CraftEngineBlocks.getCustomBlockState(block);
         if(custom!=null&&custom.isEmpty())return false;
         if(custom!=null){var crop=custom.behavior().getFirst(CropBlockBehavior.class);boolean typed=crop!=null||matches(rules.crops,data,custom);if(typed){var age=crop==null?custom.getProperty("age"):crop.ageProperty;return age instanceof IntegerProperty integer&&custom.get(integer)==integer.max;}return matches(rules.plants,data,custom);}
-        boolean crop=BlockStateUtils.getBlockOwner(BlockStateUtils.blockDataToBlockState(data)) instanceof CropBlock;return eligible(crop,data instanceof Ageable age&&age.getAge()==age.getMaximumAge(),!crop&&matches(rules.plants,data,null));
+        boolean crop=EffectCompatBridge.INSTANCE.isCropBlock(BlockStateUtils.getBlockOwner(BlockStateUtils.blockDataToBlockState(data)));return eligible(crop,data instanceof Ageable age&&age.getAge()==age.getMaximumAge(),!crop&&matches(rules.plants,data,null));
     }
     private boolean current(LivingEntity actor,Rules rules){
         if(!actor.isValid()||actor.isDead()||!actor.isSneaking()||CraftEngine.instance().isReloading())return false;var point=actor.getLocation();var world=point.getWorld();if(!world.isChunkLoaded(point.getBlockX()>>4,point.getBlockZ()>>4)||!Bukkit.isOwnedByCurrentRegion(point))return false;
@@ -100,14 +97,14 @@ public final class GrassStealth extends RetainingSectionParser implements AutoCl
     private boolean live(Scope scope,long pulse){return !closed&&plugin.isEnabled()&&scopes.get(scope.id)==scope&&scope.rules==rules&&scope.pulse==pulse&&scope.hidden&&effects.has(scope.id,EFFECT);}
     void tick(LivingEntity actor,int remaining){
         if(closed||!Bukkit.isOwnedByCurrentRegion(actor))return;var scope=state(actor);publish(scope,current(actor,scope.rules));if(!due(remaining)||!scope.hidden)return;long pulse=++scope.pulse;var point=actor.getLocation();
-        try{if(actor instanceof Player)((net.minecraft.world.entity.player.Player)CraftEntityProxy.INSTANCE.getEntity(actor)).causeFoodExhaustion(.1f);if(!live(scope,pulse))return;
+        try{if(actor instanceof Player human)EffectCompatBridge.INSTANCE.causeFoodExhaustion(human,.1f);if(!live(scope,pulse))return;
             var area=new BoundingBox(point.getBlockX(),point.getBlockY(),point.getBlockZ(),point.getBlockX()+1d,point.getBlockY()+1d,point.getBlockZ()+1d).expand(32);
-            EffectEntities.visit(plugin,actor,area,net.minecraft.world.entity.Mob.class,Mob.class,()->live(scope,pulse),mob->{if(mob.getTarget()==scope.actor)clearTarget(mob);}).whenComplete((ignored,error)->{if(error!=null)report(scope,error);});
+            EffectEntities.visit(plugin,actor,area,EffectCompatBridge.INSTANCE.mobEntityClass(),Mob.class,()->live(scope,pulse),mob->{if(mob.getTarget()==scope.actor)clearTarget(mob);}).whenComplete((ignored,error)->{if(error!=null)report(scope,error);});
         }catch(RuntimeException error){report(scope,error);}
     }
     private static void clearTarget(Mob mob){
         // Bukkit's setter supplies a null reason and deliberately skips the cancellable native event.
-        ((net.minecraft.world.entity.Mob)CraftEntityProxy.INSTANCE.getEntity(mob)).setTarget(null,EntityTargetEvent.TargetReason.FORGOT_TARGET);
+        EffectCompatBridge.INSTANCE.clearMobTarget(mob);
     }
     private void report(Scope scope,Throwable error){if(scope.reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Grass stealth update failed",error);}
     @Override public void close(){if(closed)return;closed=true;scopes.clear();try{renderProjection.close();}finally{CraftEngine.instance().packManager().unregisterConfigSectionParser(this);}}

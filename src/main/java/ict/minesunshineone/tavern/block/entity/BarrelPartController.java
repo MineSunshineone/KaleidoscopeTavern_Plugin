@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.entity;
 
 import ict.minesunshineone.tavern.block.behavior.BarrelBehavior;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;

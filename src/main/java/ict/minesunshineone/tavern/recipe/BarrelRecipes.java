@@ -1,8 +1,8 @@
 package ict.minesunshineone.tavern.recipe;
 
-import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
@@ -14,7 +14,7 @@ import java.util.function.Function;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import org.bukkit.event.*;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
-import ict.minesunshineone.kaleidoscope.recipe.IngredientSelectors;
+import net.kaleidoscope.lib.recipe.IngredientSelectors;
 
 public final class BarrelRecipes extends RetainingSectionParser implements Listener {
     private final AddonPlugin plugin;

@@ -1,17 +1,17 @@
 package ict.minesunshineone.tavern.block;
 
 import ict.minesunshineone.tavern.block.behavior.PaintingBlockBehavior;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.common.custom.DiscardedPayload;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import io.netty.buffer.Unpooled;
+import net.kaleidoscope.lib.compat.IdentifierCompat;
+import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.block.BukkitBlockManager;
 import net.momirealms.craftengine.bukkit.plugin.network.BukkitNetworkManager;
+import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
+import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.ClientboundCustomPayloadPacketProxy;
+import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.custom.DiscardedPayloadProxy;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,15 +22,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.Locale;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 /** Publishes exact painting geometry only for separately audited, exclusive projection groups. */
 public final class PaintingClientShapes implements Listener, AutoCloseable {
-    private static final Identifier LEGACY = Identifier.fromNamespaceAndPath("ict_kaleidoscope", "painting_wet_floor/v1");
-    private static final Identifier STATUS = Identifier.fromNamespaceAndPath("ict_kaleidoscope", "painting_shapes/v1");
+    private static final Object LEGACY = IdentifierCompat.of("ict_kaleidoscope", "painting_wet_floor/v1");
+    private static final Object STATUS = IdentifierCompat.of("ict_kaleidoscope", "painting_shapes/v1");
     private static final EnumSet<Direction> HORIZONTAL = EnumSet.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
     // Wire bits are fixed, not enum ordinals. A group includes all four rotations of each loaded painting block definition.
@@ -64,7 +64,7 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
 
     private record Carrier(Group group, Direction direction) {}
     private final JavaPlugin plugin;
-    private final Map<UUID, ServerGamePacketListenerImpl> enabled = new HashMap<>();
+    private final Map<UUID, BukkitServerPlayer> enabled = new HashMap<>();
     private int reserved;
     private boolean closed;
 
@@ -154,26 +154,32 @@ public final class PaintingClientShapes implements Listener, AutoCloseable {
     public synchronized void quit(PlayerQuitEvent event) { enabled.remove(event.getPlayer().getUniqueId()); }
 
     private synchronized void publish(Player player) {
-        if (closed || !(CraftEntityProxy.INSTANCE.getEntity(player) instanceof ServerPlayer nativePlayer)) return;
-        var id = player.getUniqueId();
-        var connection = nativePlayer.connection;
-        if (connection == null || !player.isOnline()) return;
+        if (closed || !player.isOnline()) return;
+        BukkitServerPlayer user = BukkitAdaptor.adapt(player);
+        if (user == null) return;
+        UUID id = player.getUniqueId();
         if (reserved != 0) {
-            enabled.put(id, connection);
-            send(connection, reserved);
-        } else if (enabled.remove(id, connection)) {
-            send(connection, 0);
+            enabled.put(id, user);
+            send(user, reserved);
+        } else if (enabled.remove(id, user)) {
+            send(user, 0);
         }
     }
 
-    private static void send(ServerGamePacketListenerImpl connection, int mask) {
-        connection.send(new ClientboundCustomPayloadPacket(new DiscardedPayload(STATUS, new byte[]{(byte) mask})));
-        connection.send(new ClientboundCustomPayloadPacket(new DiscardedPayload(LEGACY, new byte[]{(byte) (mask & 1)})));
+    private static void send(BukkitServerPlayer user, int mask) {
+        user.sendPacket(customPayload(STATUS, new byte[]{(byte) mask}), false);
+        user.sendPacket(customPayload(LEGACY, new byte[]{(byte) (mask & 1)}), false);
+    }
+
+    private static Object customPayload(Object channel, byte[] bytes) {
+        Object data = DiscardedPayloadProxy.PAPER_PATCH ? bytes : Unpooled.wrappedBuffer(bytes);
+        Object payload = DiscardedPayloadProxy.CONSTRUCTOR.newInstance(channel, data);
+        return ClientboundCustomPayloadPacketProxy.INSTANCE.newInstance(payload);
     }
 
     @Override public synchronized void close() {
         closed = true;
-        try { enabled.values().forEach(connection -> send(connection, 0)); }
+        try { enabled.values().forEach(user -> send(user, 0)); }
         finally { enabled.clear(); }
     }
 }

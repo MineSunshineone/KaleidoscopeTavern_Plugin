@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.dispenser;
 
 import io.papermc.paper.event.block.BlockPreDispenseEvent;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.block.entity.DrinkController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;

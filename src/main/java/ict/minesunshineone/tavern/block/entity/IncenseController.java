@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectEntities;
+import net.kaleidoscope.lib.effect.EffectEntities;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;
@@ -42,7 +42,7 @@ public final class IncenseController extends BlockEntityController {
         long version=revision,generation=plugin.contentGeneration(),activation=plugin.activation();World world=world();var pos=blockEntity.pos;var area=IncenseRules.area(pos.x(),pos.y(),pos.z());
         try{
             var magic=DamageSource.builder(DamageType.MAGIC).build();
-            EffectEntities.visit(plugin,new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),area,net.minecraft.world.entity.LivingEntity.class,LivingEntity.class,()->live(version,generation,activation),target->{
+            EffectEntities.visit(plugin,new Location(world,pos.x()+.5,pos.y()+.5,pos.z()+.5),area,ict.minesunshineone.tavern.block.BlockCompatBridge.INSTANCE.livingEntityClass(),LivingEntity.class,()->live(version,generation,activation),target->{
                 if(target.isDead()||!Native.UNDEAD.isTagged(target.getType()))return;
                 target.damage(1,magic);
                 if(live(version,generation,activation)&&Bukkit.isOwnedByCurrentRegion(target)&&target.isValid()&&!target.isDead()&&target.getWorld()==world&&area.overlaps(target.getBoundingBox())&&target instanceof ZombieVillager zombie&&zombie.getHealth()<=1)zombie.setConversionTime(IncenseRules.CURE_TICKS);

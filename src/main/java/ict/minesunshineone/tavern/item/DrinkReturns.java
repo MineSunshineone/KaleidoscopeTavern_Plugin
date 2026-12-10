@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
-import ict.minesunshineone.kaleidoscope.util.ItemReturnLedger;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.util.ItemReturnLedger;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import java.io.IOException;
 import java.util.*;

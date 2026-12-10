@@ -1,7 +1,6 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.*;
@@ -20,14 +19,14 @@ final class BloodyMary implements Listener,AutoCloseable {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void death(EntityDeathEvent event){
         if(closed||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(event.getEntity())||!(event.getDamageSource().getCausingEntity() instanceof LivingEntity killer)||killer==event.getEntity()||!effects.has(killer.getUniqueId(),EFFECT))return;
         try{
-            int amount=amount(((net.minecraft.world.entity.LivingEntity)CraftEntityProxy.INSTANCE.getEntity(event.getEntity())).getMaxHealth());if(amount<=0)return;
+            int amount=amount(EffectCompatBridge.INSTANCE.maxHealth(event.getEntity()));if(amount<=0)return;
             if(Bukkit.isOwnedByCurrentRegion(killer))heal(killer,amount);
             else killer.getScheduler().run(plugin,task->{if(!event.isCancelled())heal(killer,amount);},null);
         }catch(RuntimeException error){report(error);}
     }
     private void heal(LivingEntity killer,int amount){
         if(closed||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(killer)||!killer.isValid()||killer.isDead())return;
-        try{((net.minecraft.world.entity.LivingEntity)CraftEntityProxy.INSTANCE.getEntity(killer)).heal((float)amount);}catch(RuntimeException error){report(error);}
+        try{EffectCompatBridge.INSTANCE.heal(killer,(float)amount);}catch(RuntimeException error){report(error);}
     }
     private void report(Throwable error){if(!closed&&reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Bloody Mary healing failed",error);}
     @Override public void close(){closed=true;HandlerList.unregisterAll(this);}

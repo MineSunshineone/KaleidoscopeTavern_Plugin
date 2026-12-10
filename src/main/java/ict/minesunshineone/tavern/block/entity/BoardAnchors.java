@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.util.NativeBlockUpdates;
+import net.kaleidoscope.lib.util.NativeBlockUpdates;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.entity.furniture.BukkitFurniture;
@@ -109,8 +109,7 @@ public final class BoardAnchors {
     }
     public void unload(){
         if(installed&&!removing&&plugin.isEnabled()){
-            net.minecraft.world.entity.Entity.RemovalReason reason=((net.minecraft.world.entity.Entity)net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity((Entity)furniture.metaDataEntity.platformEntity())).getRemovalReason();
-            if(reason!=null&&reason.shouldDestroy())cleanup();
+            if(ict.minesunshineone.tavern.block.BlockCompatBridge.INSTANCE.shouldDestroyRemovalReason((Entity)furniture.metaDataEntity.platformEntity()))cleanup();
         }
         unregister();
     }

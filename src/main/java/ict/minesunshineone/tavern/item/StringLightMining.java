@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.block.entity.StringLightsController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
@@ -56,7 +56,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
                 @Override public void write(ChannelHandlerContext context,Object packet,ChannelPromise promise)throws Exception{
                     Use current=use;boolean append=false;Object output=packet;
                     try{if(current!=null){
-                        if(!playing(Viewer.this)||packets.respawn.isInstance(packet)||packets.configuration.isInstance(packet)){finishWire(Viewer.this,current,context,false);}
+                        if(!playing(Viewer.this)||packets.isRespawnOrConfiguration(packet)){finishWire(Viewer.this,current,context,false);}
                         else if(current.clientBlocks!=user.clientCustomBlockEnabled()){finishWire(Viewer.this,current,context,true);}
                         else if(packet instanceof ByteBuf buffer){
                             var signal=packets.raw(buffer,current.point,current.rawId,current.furniture);
@@ -71,11 +71,11 @@ public final class StringLightMining implements Listener,AutoCloseable {
                                 case PASS->{ }
                             }
                         }
-                        else if(packets.sameChunk(packet,current.point)){finishWire(Viewer.this,current,context,!packets.forgotten.isInstance(packet));}
-                        else if(packets.removed.isInstance(packet)&&packets.removes(packet,current.furniture.metaDataEntityId)){current.targetAlive=false;finishWire(Viewer.this,current,context,false);}
-                        else if(!current.ended&&packets.spawn.isInstance(packet)&&current.furniture.hitboxByEntityId(packets.spawnId(packet))!=null){promise.trySuccess();return;}
-                        else if(packets.block.isInstance(packet)&&current.nativePos.equals(packets.position(packet))){Object raw=packets.state(packet);if(raw!=current.proxy)current.baseline=visual(raw);if(!current.ended)output=packets.update(current.nativePos,current.proxy);}
-                        else if(packets.section.isInstance(packet)){Object raw=packets.sectionState(packet,current.point);if(raw!=null){if(raw!=current.proxy)current.baseline=visual(raw);append=!current.ended;}}
+                        else if(packets.sameChunk(packet,current.point)){finishWire(Viewer.this,current,context,!packets.isForgotten(packet));}
+                        else if(packets.isRemoved(packet)&&packets.removes(packet,current.furniture.metaDataEntityId)){current.targetAlive=false;finishWire(Viewer.this,current,context,false);}
+                        else if(!current.ended&&packets.isSpawn(packet)&&current.furniture.hitboxByEntityId(packets.spawnId(packet))!=null){promise.trySuccess();return;}
+                        else if(packets.isBlockUpdate(packet)&&current.nativePos.equals(packets.position(packet))){Object raw=packets.state(packet);if(raw!=current.proxy)current.baseline=visual(raw);if(!current.ended)output=packets.update(current.nativePos,current.proxy);}
+                        else if(packets.isSectionUpdate(packet)){Object raw=packets.sectionState(packet,current.point);if(raw!=null){if(raw!=current.proxy)current.baseline=visual(raw);append=!current.ended;}}
                     }}catch(RuntimeException|LinkageError error){report(error);finishWire(Viewer.this,current,context,true);output=packet;}
                     super.write(context,output,promise);if(append&&use==current&&!current.ended){context.write(packets.update(current.nativePos,current.proxy));context.write(current.light);}
                 }
@@ -100,7 +100,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
     private volatile Resources resources;private volatile boolean closed;
     public StringLightMining(KaleidoscopeTavernPlugin plugin){
         this.plugin=plugin;try{var lookup=MethodHandles.lookup();var at=BukkitServerPlayer.class.getDeclaredField("destroyPos");at.setAccessible(true);target=lookup.unreflectGetter(at).asType(MethodType.methodType(Object.class,Object.class));}
-        catch(ReflectiveOperationException error){throw new IllegalStateException("CE mining state API changed",error);}LightMiningFunction.register(plugin.getName());plugin.getServer().getPluginManager().registerEvents(this,plugin);
+        catch(ReflectiveOperationException error){throw new IllegalStateException("CE mining state API changed",error);}LightMiningFunction.register();LightMiningFunction.bind((player,furniture,afterBreak)->!plugin.isEnabled()||function(player,furniture,afterBreak));plugin.getServer().getPluginManager().registerEvents(this,plugin);
     }
     @EventHandler(priority=EventPriority.MONITOR) public void reload(CraftEngineReloadEvent event){suspend();if(closed)return;
         var dry=CraftEngineBlocks.byId(Key.of("kaleidoscope_tavern:light_mining_proxy_dry"));var wet=CraftEngineBlocks.byId(Key.of("kaleidoscope_tavern:light_mining_proxy_wet"));if(dry==null||wet==null)return;
@@ -118,7 +118,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
         if(event.furniture().controller.get(StringLightsController.class,0)==null)return;
         var active=nativeBreak.get();if(active!=null&&active.matches(event.player(),event.furniture()))return;
         var id=event.player().getUniqueId();approvals.put(id,event);
-        if(!SafeScheduling.safeSchedule(event.player(),plugin,()->approvals.remove(id,event),()->approvals.remove(id,event)))approvals.remove(id,event);
+        if(!SafeScheduler.runEntity(plugin,event.player(),()->approvals.remove(id,event),()->approvals.remove(id,event)))approvals.remove(id,event);
     }
     private boolean begin(Player player,Furniture value,FurnitureBreakEvent approved){
         Resources definitions=resources;
@@ -230,7 +230,7 @@ public final class StringLightMining implements Listener,AutoCloseable {
     private void stop(Use use){
         var player=use.viewer.player;
         if(!Bukkit.isOwnedByCurrentRegion(player)){
-            SafeScheduling.safeSchedule(player,BukkitCraftEngine.instance().javaPlugin(),()->stop(use));return;
+            SafeScheduler.runEntity(BukkitCraftEngine.instance().javaPlugin(),player,()->stop(use));return;
         }
         if((use.viewer.use==null||use.viewer.use==use)&&player.getWorld()==use.world)try{if(use.point.equals((Object)target.invokeExact((Object)use.viewer.user)))use.viewer.user.stopMiningBlock();}catch(Throwable error){report(error);}
     }
@@ -241,5 +241,5 @@ public final class StringLightMining implements Listener,AutoCloseable {
         execute(viewer,()->{finishWire(viewer,use,viewer.context,restore);if(viewer.channel.pipeline().get(HANDLER)==viewer.handler)viewer.channel.pipeline().remove(viewer.handler);});}
     public void suspend(){resources=null;approvals.clear();for(var viewer:viewers.values())endOwner(viewer.use,true);}
     private void report(Throwable error){if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.SEVERE,"Lamp mining handoff failed",error);}
-    @Override public void close(){closed=true;resources=null;approvals.clear();for(var viewer:new ArrayList<>(viewers.values()))dispose(viewer,true);}
+    @Override public void close(){closed=true;LightMiningFunction.unbind();resources=null;approvals.clear();for(var viewer:new ArrayList<>(viewers.values()))dispose(viewer,true);}
 }

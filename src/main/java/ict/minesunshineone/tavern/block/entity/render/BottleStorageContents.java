@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.entity.render;
 
-import ict.minesunshineone.kaleidoscope.block.entity.render.ItemDisplaySlots;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import ict.minesunshineone.tavern.block.entity.BottleStorageKind;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import net.momirealms.craftengine.core.util.*;

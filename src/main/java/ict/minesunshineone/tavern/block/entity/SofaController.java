@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.block.entity.render.ItemDisplaySlots;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import ict.minesunshineone.tavern.item.StoolSeats;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;

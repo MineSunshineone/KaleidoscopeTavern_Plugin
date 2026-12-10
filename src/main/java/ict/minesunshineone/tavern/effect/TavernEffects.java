@@ -1,10 +1,10 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.effect.LivingEffects;
-import ict.minesunshineone.kaleidoscope.effect.TrackedLivingEffect;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.effect.EffectCategory;
+import net.kaleidoscope.lib.effect.LivingEffects;
+import net.kaleidoscope.lib.effect.TrackedLivingEffect;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import org.bukkit.*;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.entity.*;
@@ -30,7 +30,7 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     private final InstantWaves waves;
 
     public TavernEffects(AddonPlugin plugin) {
-        super(plugin);
+        super(plugin, plugin.namespace());
         tipsyProjection = new TrackedLivingEffect(plugin, "tipsy_prediction/tracked_v1");
         var created=new ArrayList<AutoCloseable>();
         try {
@@ -47,6 +47,12 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
             for(var resource:created.reversed())try{resource.close();}catch(Exception|LinkageError cleanup){failure.addSuppressed(cleanup);}
             throw failure;
         }
+    }
+    @Override public EffectCategory effectCategory(String id) {
+        return switch (id) {
+            case TIPSY, PREFIX + "upside_down", PREFIX + "zenith" -> EffectCategory.NEUTRAL;
+            default -> EffectCategory.BENEFICIAL;
+        };
     }
     @Override public Set<String> fullySupportedIds(){return FULL_IDS;}
     public boolean grassHidesModel(LivingEntity actor){return actor instanceof Player&&grass.hidden(actor,actor.getWorld());}
@@ -76,10 +82,10 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
         vision.changed(player);
         grass.changed(player);
         experience.changed(player);
-        attribute(player, Attribute.STEP_HEIGHT, "high_heels", HIGH_HEELS_HEIGHT * (amplifier(player, PREFIX + "high_heels") + 1));
+        attribute(player, TavernAttributes.STEP_HEIGHT, "high_heels", HIGH_HEELS_HEIGHT * (amplifier(player, PREFIX + "high_heels") + 1));
         double reach = LONG_REACH_DISTANCE * (amplifier(player, PREFIX + "long_reach") + 1);
-        attribute(player, Attribute.BLOCK_INTERACTION_RANGE, "long_reach_block", reach);
-        attribute(player, Attribute.ENTITY_INTERACTION_RANGE, "long_reach_entity", reach);
+        attribute(player, TavernAttributes.BLOCK_INTERACTION_RANGE, "long_reach_block", reach);
+        attribute(player, TavernAttributes.ENTITY_INTERACTION_RANGE, "long_reach_entity", reach);
     }
 
     @Override

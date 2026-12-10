@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.entity.SofaRules;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.core.block.behavior.BlockBehavior;
 import java.util.function.BooleanSupplier;

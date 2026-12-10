@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.compat;
 
-import ict.minesunshineone.kaleidoscope.util.CeYaml;
+import net.kaleidoscope.lib.util.CeYaml;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.configuration.ConfigurationSection;

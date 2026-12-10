@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.behavior;
 
 import ict.minesunshineone.tavern.block.entity.TableRules;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;

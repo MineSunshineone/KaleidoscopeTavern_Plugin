@@ -1,14 +1,9 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectEntities;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageSources;
-import net.minecraft.world.phys.Vec3;
+import net.kaleidoscope.lib.effect.EffectEntities;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.*;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -39,29 +34,26 @@ final class InstantWaves implements Listener,AutoCloseable {
     private Cast begin(LivingEntity actor,double radius){if(closed||!plugin.isEnabled()||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead())return null;var cast=new Cast(actor,radius);casts.add(cast);if(closed){casts.remove(cast);return null;}return cast;}
     void upsideDown(LivingEntity actor){
         Cast cast=begin(actor,16);if(cast==null)return;
-        try{EffectEntities.visitAsync(plugin,actor,cast.area,net.minecraft.world.entity.Mob.class,Mob.class,()->active(cast),mob->permit(cast,mob,Flag.INTERACT_ENTITY,target->{target.customName(GRUMM);target.setCustomNameVisible(false);})).whenComplete((ignored,error)->{if(error!=null)report(cast,error);casts.remove(cast);});}
+        try{EffectEntities.visitAsync(plugin,actor,cast.area,EffectCompatBridge.INSTANCE.mobEntityClass(),Mob.class,()->active(cast),mob->permit(cast,mob,Flag.INTERACT_ENTITY,target->{target.customName(GRUMM);target.setCustomNameVisible(false);})).whenComplete((ignored,error)->{if(error!=null)report(cast,error);casts.remove(cast);});}
         catch(RuntimeException|LinkageError error){casts.remove(cast);report(cast,error);}
     }
     void shriek(LivingEntity actor){
         Cast cast=begin(actor,32);if(cast==null)return;
         try{
-            net.minecraft.world.entity.LivingEntity nativeActor=(net.minecraft.world.entity.LivingEntity)CraftEntityProxy.INSTANCE.getEntity(actor);
-            Vec3 eye=nativeActor.getEyePosition(),look=nativeActor.getLookAngle();
-            DamageSources sources=nativeActor.level().damageSources();
-            var ray=new ShriekRay(eye.x,eye.y,eye.z,look.x,look.y,look.z,ShriekRay.damage(nativeActor.getHealth()));
+            double[] eyeLook=EffectCompatBridge.INSTANCE.eyeAndLook(actor);
+            var ray=new ShriekRay(eyeLook[0],eyeLook[1],eyeLook[2],eyeLook[3],eyeLook[4],eyeLook[5],ShriekRay.damage(EffectCompatBridge.INSTANCE.health(actor)));
             cast.world.playSound(cast.origin,"minecraft:entity.warden.sonic_boom",SoundCategory.PLAYERS,1,1);
-            EffectEntities.visitAsync(plugin,actor,cast.area,net.minecraft.world.entity.LivingEntity.class,LivingEntity.class,()->active(cast),target->{
+            EffectEntities.visitAsync(plugin,actor,cast.area,EffectCompatBridge.INSTANCE.livingEntityClass(),LivingEntity.class,()->active(cast),target->{
                 if(target.getUniqueId().equals(cast.id))return CompletableFuture.completedFuture(null);
                 return permit(cast,target,Flag.DAMAGE_ENTITY,victim->{
                     if(actor instanceof Player&&victim instanceof Player&&!cast.world.getPVP())return;
                     var point=victim.getLocation();
-                    net.minecraft.world.entity.LivingEntity nativeTarget=(net.minecraft.world.entity.LivingEntity)CraftEntityProxy.INSTANCE.getEntity(victim);
-                    if(!ray.hits(point.getX(),point.getY(),point.getZ(),nativeTarget.getBbHeight(),nativeTarget.getBbWidth()))return;
-                    DamageSource source=sources.sonicBoom(nativeActor);
-                    nativeTarget.lastDamageCancelled=false;
-                    boolean accepted=nativeTarget.hurtServer((ServerLevel)nativeTarget.level(),source,ray.damage());
+                    float[] dims=EffectCompatBridge.INSTANCE.dimensions(victim);
+                    if(!ray.hits(point.getX(),point.getY(),point.getZ(),dims[0],dims[1]))return;
+                    int outcome=EffectCompatBridge.INSTANCE.sonicBoomHit(actor,victim,ray.damage());
+                    boolean accepted=(outcome&1)!=0,notCancelled=(outcome&2)!=0;
                     // A rejected hit still pushes in the source; distinguish event cancellation from immunity/iframes.
-                    if(active(cast)&&Bukkit.isOwnedByCurrentRegion(victim)&&victim.isValid()&&victim.getWorld()==cast.world&&(accepted||!nativeTarget.lastDamageCancelled))victim.setVelocity(victim.getVelocity().add(ray.impulse()));
+                    if(active(cast)&&Bukkit.isOwnedByCurrentRegion(victim)&&victim.isValid()&&victim.getWorld()==cast.world&&(accepted||notCancelled))victim.setVelocity(victim.getVelocity().add(ray.impulse()));
                 });
             }).handle((ignored,error)->{if(error!=null)report(cast,error);return (Void)null;}).thenCompose(ignored->onActor(cast,()->{
                 var position=new Vector(ray.x(),ray.y(),ray.z());var step=new Vector(ray.dx()*2,ray.dy()*2,ray.dz()*2);

@@ -1,9 +1,9 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.block.entity.WorkstationController;
-import ict.minesunshineone.kaleidoscope.block.entity.render.ItemDisplaySlots;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.block.WorkstationController;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.block.entity.BlockEntity;
@@ -12,7 +12,7 @@ import net.momirealms.craftengine.core.block.UpdateFlags;
 import net.momirealms.craftengine.core.block.EmptyBlockDefinition;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
-import ict.minesunshineone.kaleidoscope.util.NativeBlockUpdates;
+import net.kaleidoscope.lib.util.NativeBlockUpdates;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelWriterProxy;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
@@ -256,7 +256,7 @@ public final class DrinkController extends WorkstationController {
             var colors = ItemStackUtils.wrap(inputs.getFirst()).getComponentAsJson("minecraft:custom_model_data");
             if (colors != null) helper.setJsonComponent("minecraft:custom_model_data", colors);
             if (storedItem.equals("minecraft:potion") && inputs.getFirst().getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta potion) {
-                helper.setJavaComponent("minecraft:custom_model_data", Map.of("colors", List.of(potion.computeEffectiveColor().asRGB())));
+                helper.setJavaComponent("minecraft:custom_model_data", Map.of("colors", List.of(ict.minesunshineone.tavern.item.TavernDataComponents.potionColorRgb(potion))));
             }
         }
         Direction facing = blockEntity.blockState.get(blockEntity.blockState.<Direction>getProperty("facing"), Direction.NORTH);
@@ -269,7 +269,7 @@ public final class DrinkController extends WorkstationController {
     @Override public boolean begin() { return false; }
     @Override public void onRemove() {
         display.deactivate();
-        if(suppressDrops||pendingDelivery||blockEntity.world!=null&&!Boolean.TRUE.equals(location().getWorld().getGameRuleValue(org.bukkit.GameRules.BLOCK_DROPS))){inputs.clear();outputs.clear();}
+        if(suppressDrops||pendingDelivery||blockEntity.world!=null&&!net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(location().getWorld())){inputs.clear();outputs.clear();}
         super.onRemove();
     }
 }

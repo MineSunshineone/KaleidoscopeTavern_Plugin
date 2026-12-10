@@ -1,6 +1,8 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import ict.minesunshineone.tavern.block.BlockCompatBridge;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
+import net.kaleidoscope.lib.item.Items;
 import io.papermc.paper.event.block.PlayerShearBlockEvent;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -27,14 +29,11 @@ final class GrapeAccess {
     private static final Method INT = method(RandomSourceProxy.CLASS, "nextInt", int.class);
     private static final Method FLOAT = method(RandomSourceProxy.CLASS, "nextFloat");
     private static final Method DOUBLE = method(RandomSourceProxy.CLASS, "nextDouble");
-    private static final Method TEMPERATURE = method(type("net.minecraft.world.level.biome.Biome"), "getBaseTemperature");
-    private static final Method SPREAD = method(type("org.bukkit.craftbukkit.event.CraftEventFactory"), "handleBlockSpreadEvent",
-            type("net.minecraft.world.level.LevelAccessor"), BlockPosProxy.CLASS, BlockPosProxy.CLASS, BlockStateProxy.CLASS, int.class);
     private GrapeAccess() { }
     static int randomInt(Object random, int bound) { return (int) invoke(INT, random, bound); }
     static float randomFloat(Object random) { return (float) invoke(FLOAT, random); }
     static double randomDouble(Object random) { return (double) invoke(DOUBLE, random); }
-    static float temperature(Object level, Object pos) { return (float) invoke(TEMPERATURE, HolderProxy.INSTANCE.value(LevelReaderProxy.INSTANCE.getBiome(level, pos))); }
+    static float temperature(Object level, Object pos) { return BlockCompatBridge.INSTANCE.biomeBaseTemperature(level, pos); }
     static Object offset(Object pos, int x, int y, int z) {
         var p = LocationUtils.fromBlockPos(pos); return LocationUtils.toBlockPos(p.x() + x, p.y() + y, p.z() + z);
     }
@@ -57,7 +56,7 @@ final class GrapeAccess {
         return CraftEventFactoryProxy.INSTANCE.handleBlockGrowEvent(level, pos, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
     }
     static boolean spread(Object level, Object source, Object target, ImmutableBlockState next) {
-        return (boolean) invoke(SPREAD, null, level, source, target, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
+        return BlockCompatBridge.INSTANCE.handleBlockSpreadEvent(level, source, target, next.customBlockState().minecraftState(), UpdateFlags.UPDATE_ALL);
     }
     static Player player(UseOnContext context) {
         if (context.getPlayer() == null) return null;
@@ -81,7 +80,7 @@ final class GrapeAccess {
                 || state(level, pos) != before || !original.equals(player.getInventory().getItem(hand))) return false;
         boolean changed = next == null ? LevelWriterProxy.INSTANCE.setBlock(level, pos, BlockStateUtils.blockDataToBlockState(Material.AIR.createBlockData()), UpdateFlags.UPDATE_ALL) : set(level, pos, next);
         if (!changed) return false;
-        if (Boolean.TRUE.equals(block.getWorld().getGameRuleValue(GameRules.BLOCK_DROPS)))
+        if (GameRuleCompat.blockDrops(block.getWorld()))
             for (ItemStack drop : event.getDrops()) if (drop != null && !drop.isEmpty()) block.getWorld().dropItemNaturally(block.getLocation().add(.5,.5,.5), drop);
         if (player.getGameMode() != GameMode.CREATIVE) player.damageItemStack(hand, 1);
         player.playSound(player.getLocation(), sound, 1, 1);

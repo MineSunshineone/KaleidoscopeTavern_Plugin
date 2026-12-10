@@ -1,7 +1,8 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
+import ict.minesunshineone.tavern.effect.TavernAttributes;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
@@ -11,9 +12,7 @@ import net.kyori.adventure.text.format.*;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.world.BlockPos;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import org.bukkit.*;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.player.*;
@@ -61,38 +60,36 @@ public final class ShakerOverlay implements Listener,AutoCloseable {
         }catch(RuntimeException|LinkageError error){retire(view);if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Shaker material overlay stopped for this viewer",error);}
     }
     private Component target(Player player){
-        double blocks=player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue(),entities=player.getAttribute(Attribute.ENTITY_INTERACTION_RANGE).getValue(),range=Math.max(blocks,entities);
+        double blocks=player.getAttribute(TavernAttributes.BLOCK_INTERACTION_RANGE).getValue(),entities=player.getAttribute(TavernAttributes.ENTITY_INTERACTION_RANGE).getValue(),range=Math.max(blocks,entities);
         if(!Double.isFinite(range)||range<=0||range>64||blocks<=0)return null;
         var eye=player.getEyeLocation();var direction=eye.getDirection();var end=eye.clone().add(direction.clone().multiply(range));var world=player.getWorld();
         int minX=(int)Math.floor(Math.min(eye.getX(),end.getX())-1)>>4,maxX=(int)Math.floor(Math.max(eye.getX(),end.getX())+1)>>4,minZ=(int)Math.floor(Math.min(eye.getZ(),end.getZ())-1)>>4,maxZ=(int)Math.floor(Math.max(eye.getZ(),end.getZ())+1)>>4;
-        if(!Bukkit.isOwnedByCurrentRegion(world,minX,minZ,maxX,maxZ))return null;
-        for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)if(!world.isChunkLoaded(x,z))return null;
+        for(int x=minX;x<=maxX;x++)for(int z=minZ;z<=maxZ;z++)if(!world.isChunkLoaded(x,z)||!Bukkit.isOwnedByCurrentRegion(world,x,z))return null;
         var hit=world.rayTraceBlocks(eye,direction,blocks,FluidCollisionMode.NEVER,false);if(hit==null||hit.getHitBlock()==null)return null;
         var block=hit.getHitBlock();var storage=BukkitAdaptor.adapt(world).storageWorld();var entity=storage==null?null:storage.getBlockEntityAtIfLoaded(new BlockPos(block.getX(),block.getY(),block.getZ()));
         var shaker=entity==null||!entity.isValid()?null:entity.controller.get(ShakerController.class,0);if(shaker==null)return null;
-        net.minecraft.world.entity.Entity vehicle=((net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(player)).getRootVehicle();
+        Object vehicle=ItemCompatBridge.INSTANCE.rootVehicle(player);
         var obstruction=entities<=0?null:world.rayTraceEntities(eye,direction,entities,0,actor->actor!=player&&selectable(actor,vehicle));
         if(obstruction!=null&&obstruction.getHitPosition().distanceSquared(eye.toVector())<hit.getHitPosition().distanceSquared(eye.toVector()))return null;
         return shaker.ingredientHint();
     }
-    private boolean selectable(Entity actor,net.minecraft.world.entity.Entity vehicle){
+    private boolean selectable(Entity actor,Object vehicle){
         if(!Bukkit.isOwnedByCurrentRegion(actor))return false;
-        net.minecraft.world.entity.Entity raw=(net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(actor);
-        return raw.getRootVehicle()!=vehicle&&raw.isPickable()&&!raw.isSpectator();
+        return ItemCompatBridge.INSTANCE.selectableEntity(actor,vehicle);
     }
     public static Component ingredients(List<ItemStack> items,CocktailIngredients definitions){
         Component result=Component.empty();
         for(var item:items){if(!result.equals(Component.empty()))result=result.append(Component.text("\ue001").font(FONT));
-            var definition=definitions.get(Items.id(item));result=result.append(material(item.effectiveName(),definition==null?-1:definition.color()));}
+            var definition=definitions.get(Items.id(item));result=result.append(material(TavernDataComponents.effectiveName(item),definition==null?-1:definition.color()));}
         return result;
     }
     // Source defaults all have color tags; uncolored operator additions fall back to their names.
-    static Component material(Component name,int color){return color<0?name.color(NamedTextColor.GRAY):Component.text("\ue000").font(FONT).color(TextColor.color(color)).shadowColor(ShadowColor.none());}
+    static Component material(Component name,int color){return color<0?name.color(NamedTextColor.GRAY):ItemCompatBridge.INSTANCE.noShadow(Component.text("\ue000").font(FONT).color(TextColor.color(color)));}
     private void retire(View view){
         views.remove(view.player.getUniqueId(),view);var task=view.task;if(task!=null)task.cancel();
         if(!view.shown)return;view.shown=false;
         Runnable clear=()->{if(!views.containsKey(view.player.getUniqueId())&&Bukkit.getPlayer(view.player.getUniqueId())==view.player)view.player.sendActionBar(Component.empty());};
-        if(Bukkit.isOwnedByCurrentRegion(view.player))clear.run();else SafeScheduling.safeSchedule(view.player,Bukkit.getPluginManager().getPlugin("CraftEngine"),clear);
+        if(Bukkit.isOwnedByCurrentRegion(view.player))clear.run();else SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"),view.player,clear);
     }
     @Override public void close(){List<View> old;synchronized(views){closed=true;old=List.copyOf(views.values());views.clear();}HandlerList.unregisterAll(this);for(var view:old)retire(view);}
 }

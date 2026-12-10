@@ -2,7 +2,7 @@ package ict.minesunshineone.tavern.item;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.*;
@@ -45,7 +45,7 @@ public final class MolotovManager implements Listener, AutoCloseable {
     }
     public void start() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        nativeHit = new NativeMolotovHitBridge();
+        nativeHit = new NativeMolotovHitBridge(this::nativeHit);
         for (World world : Bukkit.getWorlds()) for (Chunk chunk : world.getLoadedChunks()) {
             int x = chunk.getX(), z = chunk.getZ();
             Bukkit.getRegionScheduler().execute(plugin, world, x, z, () -> {

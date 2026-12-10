@@ -9,15 +9,14 @@ import net.momirealms.craftengine.core.entity.furniture.Furniture;
 import net.momirealms.craftengine.core.entity.furniture.element.FurnitureElement;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
-import net.minecraft.world.item.DyeColor;
+import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import org.joml.Quaternionf;
 import java.util.*;
 
 /** CE owns the text entity/metadata; owner edits replace one cached immutable configuration. */
 public final class BoardTextElement implements FurnitureElement,ViewRangeCullable {
     private static final class Colors {
-        static final int[] VALUES=load();
-        private static int[] load(){int[] result=new int[16];for(DyeColor value:DyeColor.values())result[value.ordinal()]=value.getTextColor();return result;}
+        static final int[] VALUES=BlockCompatBridge.INSTANCE.dyeTextColors();
     }
     private final Furniture furniture;
     private volatile TextDisplayFurnitureElement element;

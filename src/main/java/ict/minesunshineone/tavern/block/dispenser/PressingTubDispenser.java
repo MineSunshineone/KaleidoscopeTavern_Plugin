@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.dispenser;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedEntityOutput;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedEntityOutput;
 import ict.minesunshineone.tavern.block.behavior.PressingTubBehavior;
 import ict.minesunshineone.tavern.block.entity.PressingTubController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;

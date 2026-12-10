@@ -1,8 +1,8 @@
 package ict.minesunshineone.tavern.recipe;
 
-import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
 import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
@@ -10,7 +10,7 @@ import net.momirealms.craftengine.core.util.Key;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
-import ict.minesunshineone.kaleidoscope.recipe.IngredientSelectors;
+import net.kaleidoscope.lib.recipe.IngredientSelectors;
 import org.bukkit.event.*;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import net.momirealms.craftengine.core.plugin.CraftEngine;

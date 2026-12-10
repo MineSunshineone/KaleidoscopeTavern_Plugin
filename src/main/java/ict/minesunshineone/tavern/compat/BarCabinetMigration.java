@@ -212,7 +212,7 @@ public final class BarCabinetMigration {
         return changed;
     }
     private static YamlConfiguration load(String source) throws IOException {
-        return ict.minesunshineone.kaleidoscope.util.CeYaml.load(source);
+        return net.kaleidoscope.lib.util.CeYaml.load(source);
     }
     private static boolean type(String actual,String expected){return actual.equals(expected)||actual.equals("craftengine:"+expected);}
     private static Object value(Object object) {

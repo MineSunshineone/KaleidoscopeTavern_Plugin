@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.recipe;
 
-import ict.minesunshineone.kaleidoscope.recipe.StationRecipe;
+import net.kaleidoscope.lib.recipe.StationRecipe;
 import java.util.List;
 import java.util.Set;
 

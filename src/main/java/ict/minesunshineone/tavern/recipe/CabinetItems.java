@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.recipe;
 
-import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;

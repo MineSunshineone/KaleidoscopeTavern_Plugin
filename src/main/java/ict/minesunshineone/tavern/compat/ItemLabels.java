@@ -9,9 +9,9 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.player.PlayerJoinEvent;
+import ict.minesunshineone.tavern.item.TavernDataComponents;
+import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import org.bukkit.inventory.ItemStack;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import org.yaml.snakeyaml.*;
 import org.yaml.snakeyaml.nodes.*;
 import java.io.*;
@@ -41,24 +41,25 @@ public final class ItemLabels implements Listener {
         if(!meta.hasItemName()&&!meta.hasDisplayName()&&template.getItemMeta().hasItemName()){meta.itemName(template.getItemMeta().itemName());changed=true;}
         if(juice(definition.id().asString())&&!meta.hasLore()&&template.getItemMeta().hasLore()){meta.lore(template.getItemMeta().lore());changed=true;}
         if(changed)result.setItemMeta(meta);
-        if(StringLightRules.light(definition.id().asString())&&!original.hasData(DataComponentTypes.EQUIPPABLE)){
-            var equipment=template.getData(DataComponentTypes.EQUIPPABLE);
-            if(equipment!=null){result.setData(DataComponentTypes.EQUIPPABLE,equipment);changed=true;}
+        if(StringLightRules.light(definition.id().asString())&&!TavernDataComponents.hasEquippable(original)){
+            if(TavernDataComponents.copyExactComponent(template,result,DataComponentKeys.EQUIPPABLE))changed=true;
         }
-        var expected=template.getData(DataComponentTypes.CONSUMABLE);var current=original.getData(DataComponentTypes.CONSUMABLE);
+        Map<String,Object> expected=TavernDataComponents.consumableMap(template);
+        Map<String,Object> current=TavernDataComponents.consumableMap(original);
         boolean bucket=juice(definition.id().asString());
-        if(expected!=null&&expected.animation()==ItemUseAnimation.DRINK&&expected.consumeSeconds()==1.6f){
-            if(current==null&&bucket){result.setData(DataComponentTypes.CONSUMABLE,expected);changed=true;}
-            else if(current!=null&&current.animation()==ItemUseAnimation.DRINK&&current.consumeSeconds()==1.6f){
-                var next=current.toBuilder();boolean update=false;
-                if(current.sound().asString().equals("minecraft:entity.generic.eat")&&!current.sound().equals(expected.sound())){next.sound(expected.sound());update=true;}
-                if(current.hasConsumeParticles()&&!expected.hasConsumeParticles()){next.hasConsumeParticles(false);update=true;}
-                if(update){result.setData(DataComponentTypes.CONSUMABLE,next.build());changed=true;}
+        if(expected!=null&&"drink".equals(TavernDataComponents.consumableAnimation(expected))&&TavernDataComponents.consumableSeconds(expected)==1.6f){
+            if(current==null&&bucket){if(TavernDataComponents.copyExactComponent(template,result,DataComponentKeys.CONSUMABLE))changed=true;}
+            else if(current!=null&&"drink".equals(TavernDataComponents.consumableAnimation(current))&&TavernDataComponents.consumableSeconds(current)==1.6f){
+                boolean update=false;
+                String currentSound=TavernDataComponents.consumableSound(current);
+                String expectedSound=TavernDataComponents.consumableSound(expected);
+                if("minecraft:entity.generic.eat".equals(currentSound)&&!Objects.equals(currentSound,expectedSound)){current.put("sound",expected.get("sound"));update=true;}
+                if(TavernDataComponents.consumableHasParticles(current)&&!TavernDataComponents.consumableHasParticles(expected)){current.put("has_consume_particles",false);update=true;}
+                if(update){TavernDataComponents.setConsumableMap(result,current);changed=true;}
             }
             if(bucket){
-                var remainder=template.getData(DataComponentTypes.USE_REMAINDER);
-                if(!original.hasData(DataComponentTypes.USE_REMAINDER)&&remainder!=null){result.setData(DataComponentTypes.USE_REMAINDER,remainder);changed=true;}
-                if(original.getMaxStackSize()==64&&original.getAmount()<=16&&template.getMaxStackSize()==16){result.setData(DataComponentTypes.MAX_STACK_SIZE,16);changed=true;}
+                if(!TavernDataComponents.hasUseRemainder(original)&&TavernDataComponents.copyExactComponent(template,result,DataComponentKeys.USE_REMAINDER))changed=true;
+                if(original.getMaxStackSize()==64&&original.getAmount()<=16&&template.getMaxStackSize()==16){TavernDataComponents.setMaxStackSize(result,16);changed=true;}
             }
         }
         return changed?result:null;

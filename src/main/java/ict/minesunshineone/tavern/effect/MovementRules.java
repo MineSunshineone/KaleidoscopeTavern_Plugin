@@ -1,8 +1,8 @@
 package ict.minesunshineone.tavern.effect;
 
-final class MovementRules {
+public final class MovementRules {
     private MovementRules() { }
-    record Motion(double x,double y,double z) {
+    public record Motion(double x,double y,double z) {
         boolean finite() { return Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z); }
     }
     static Motion boat(Motion input,int amplifier,boolean forward) {

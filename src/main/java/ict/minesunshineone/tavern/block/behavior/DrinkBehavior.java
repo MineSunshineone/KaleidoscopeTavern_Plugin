@@ -68,7 +68,7 @@ public final class DrinkBehavior extends WaterloggedBlockBehavior implements Ent
     @Override public void onProjectileHit(Object block, Object[] args) {
         if (!plugin.isEnabled()) return;
         var pos = LocationUtils.fromBlockPos(BlockHitResultProxy.INSTANCE.getBlockPos(args[2]));
-        if (!((net.minecraft.world.entity.projectile.Projectile) args[3]).mayInteract((net.minecraft.server.level.ServerLevel) args[0], new net.minecraft.core.BlockPos(pos.x(), pos.y(), pos.z()))) return;
+        if (!ict.minesunshineone.tavern.block.BlockCompatBridge.INSTANCE.projectileMayInteract(args[0], args[3], pos.x(), pos.y(), pos.z())) return;
         var world = LevelProxy.INSTANCE.getWorld(args[0]);
         var projectile = (org.bukkit.entity.Projectile) EntityProxy.INSTANCE.getBukkitEntity(args[3]);
         DrinkEvents.shatter(plugin, projectile, world.getBlockAt(pos.x(), pos.y(), pos.z()));

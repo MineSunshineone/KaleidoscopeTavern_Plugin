@@ -1,39 +1,41 @@
 package ict.minesunshineone.tavern.worldgen;
 
-import ict.minesunshineone.kaleidoscope.plugin.RetainingSectionParser;
-
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.util.CapturedBlockWrite;
 import ict.minesunshineone.tavern.block.behavior.WildGrapevineBehavior;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.TreeFeature;
-import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
-import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
-import net.momirealms.craftengine.bukkit.util.*;
-import net.momirealms.craftengine.core.pack.Pack;
-import net.momirealms.craftengine.core.plugin.CraftEngine;
-import net.momirealms.craftengine.core.plugin.config.*;
-import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
-import net.momirealms.craftengine.core.util.Key;
-import org.bukkit.event.*;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.plugin.RetainingSectionParser;
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
+import net.momirealms.craftengine.bukkit.util.KeyUtils;
+import net.momirealms.craftengine.bukkit.util.RegistryUtils;
+import net.momirealms.craftengine.core.pack.Pack;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.momirealms.craftengine.core.plugin.config.ConfigSection;
+import net.momirealms.craftengine.core.plugin.config.ResourceException;
+import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStage;
+import net.momirealms.craftengine.core.plugin.config.lifecycle.LoadingStages;
+import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 
 /** Uses the tree's own worldgen context and setter, including captured sapling/bonemeal trees. */
 public final class WildVineWorldgen extends RetainingSectionParser implements Listener, AutoCloseable {
     private record Profile(VineDecoration decoration, Key head, Key body, List<Key> targets) { }
-    private record Resolved(VineDecoration decoration, BlockState head, BlockState body) { }
-    private record Snapshot(Map<Object, List<Resolved>> trees) { }
-    private record Token(Snapshot snapshot, List<Resolved> decorators) { }
-    private record Written(BlockPos pos, BlockState before, BlockState after, CapturedBlockWrite capture) { }
+    private record Snapshot(Map<Object, List<ResolvedVine>> trees) { }
+    private record Token(Snapshot snapshot, List<ResolvedVine> decorators) { }
+
     private final AddonPlugin plugin;
     private final LoadingStage stage = new LoadingStage("tavern grape tree decorators");
     private final Map<Key, Profile> pending = new LinkedHashMap<>();
@@ -43,47 +45,63 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
     private boolean failed;
     private NativeTreeGeneration hook;
     private final AtomicBoolean reported = new AtomicBoolean();
-    public WildVineWorldgen(AddonPlugin plugin) { this.plugin = plugin; }
-    public void install() { hook = new NativeTreeGeneration(getClass().getClassLoader(), this::handle); }
-    public int profileCount() { return profiles.size(); }
-    public int boundTreeCount() { return snapshot.trees.size(); }
-    public boolean generationReady() { return available(); }
-    @Override public Key type() { return Key.of("kaleidoscope_tavern:grape_worldgen"); }
-    @Override public String[] sectionId() { return new String[]{type().asString()}; }
-    @Override public LoadingStage loadingStage() { return stage; }
-    @Override public List<LoadingStage> dependencies() { return List.of(LoadingStages.BLOCK); }
-    @Override public int count() { return pending.size(); }
-    @Override public void preProcess() { ready = false; pending.clear(); clearIdToPath(); failed = false; }
-    @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(error -> { failed = true; handler.accept(error); }); }
-    @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
 
+    public WildVineWorldgen(AddonPlugin plugin) { this.plugin = plugin; }
+
+    public void install() { hook = new NativeTreeGeneration(getClass().getClassLoader(), this::handle); }
+
+    public int profileCount() { return profiles.size(); }
+
+    public int boundTreeCount() { return snapshot.trees.size(); }
+
+    public boolean generationReady() { return available(); }
+
+    @Override public Key type() { return Key.of("kaleidoscope_tavern:grape_worldgen"); }
+
+    @Override public String[] sectionId() { return new String[]{type().asString()}; }
+
+    @Override public LoadingStage loadingStage() { return stage; }
+
+    @Override public List<LoadingStage> dependencies() { return List.of(LoadingStages.BLOCK); }
+
+    @Override public int count() { return pending.size(); }
+
+    @Override public void preProcess() { ready = false; pending.clear(); clearIdToPath(); failed = false; }
+
+    @Override public void setErrorHandler(Consumer<ResourceException> handler) { super.setErrorHandler(error -> { failed = true; handler.accept(error); }); }
+
+    @Override protected void parseSection(Pack pack, Path path, Key id, ConfigSection data) {
         pending.put(id, new Profile(new VineDecoration(data.getFloat("probability", .002f), data.getInt("max_vine_count", 3), data.getInt("vine_chain_length", 3)),
                 data.getNonNullIdentifier("head"), data.getNonNullIdentifier("body"),
                 data.getValue("targets") == null ? List.of(id) : data.getNonEmptyList("targets", value -> value.getAsIdentifier())));
     }
+
     @Override public void postProcess() {
         if (!failed) profiles = Collections.unmodifiableMap(new LinkedHashMap<>(pending));
         else plugin.getLogger().warning("Grape worldgen configuration failed; retaining previous source profiles.");
     }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void rebind(CraftEngineReloadEvent event) { bind(); }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void rebindResources(ServerResourcesReloadedEvent event) { if (!CraftEngine.instance().isReloading()) bind(); }
+
     private void bind() {
         if (closed || !plugin.isEnabled()) return;
         try {
-            // 26.3 stores configured tree records in FEATURE; CE 26.11 adapts via RegistryUtils.CONFIGURED_FEATURE.
             Object registry = RegistryUtils.lookupOrThrow(RegistryUtils.CONFIGURED_FEATURE);
-            Map<Object, List<Resolved>> bindings = new IdentityHashMap<>();
+            Map<Object, List<ResolvedVine>> bindings = new IdentityHashMap<>();
             for (var entry : profiles.entrySet()) {
                 Profile profile = entry.getValue();
-                BlockState head = block(profile.head, true), body = block(profile.body, false);
+                Object head = block(profile.head, true), body = block(profile.body, false);
                 Set<Object> bound = Collections.newSetFromMap(new IdentityHashMap<>());
                 for (Key target : profile.targets) {
                     Object feature = RegistryUtils.getRegistryValue(registry, KeyUtils.toIdentifier(target));
-                    if (feature == null) continue;
-                    if (!(feature instanceof TreeFeature) || !bound.add(feature)) continue;
-                    bindings.computeIfAbsent(feature, unused -> new ArrayList<>()).add(new Resolved(profile.decoration, head, body));
+                    Object key = WorldgenCompatBridge.INSTANCE.resolveTreeBindingKey(feature);
+                    if (key == null || !bound.add(key)) continue;
+                    bindings.computeIfAbsent(key, unused -> new ArrayList<>())
+                            .add(new ResolvedVine(profile.decoration, head, body));
                 }
                 if (bound.isEmpty()) plugin.getLogger().warning("No native tree matches grape worldgen profile " + entry.getKey());
             }
@@ -94,23 +112,29 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "Cannot resolve grape tree decoration bindings; generation paused", error);
         }
     }
-    private BlockState block(Key id, boolean head) {
+
+    private Object block(Key id, boolean head) {
         var definition = CraftEngineBlocks.byId(id);
         var behavior = definition == null ? null : definition.defaultState().behavior().getFirst(WildGrapevineBehavior.class);
         if (behavior == null || behavior.head() != head) throw new IllegalArgumentException("Wrong wild grape block " + id);
-        return (BlockState) definition.defaultState().customBlockState().minecraftState();
+        return definition.defaultState().customBlockState().minecraftState();
     }
+
     private boolean available() { return ready && !closed && plugin.isEnabled() && !CraftEngine.instance().isReloading(); }
+
     private Object handle(String action, Object[] args) {
         if (!available()) return null;
         try {
             if (action.equals("begin")) {
                 Snapshot current = snapshot;
-                List<Resolved> decorators = current.trees.get(args[0]);
+                Object key = WorldgenCompatBridge.INSTANCE.resolveTreeRuntimeKey(args[0]);
+                List<ResolvedVine> decorators = key == null ? null : current.trees.get(key);
                 return decorators == null ? null : new Token(current, decorators);
             }
             if (action.equals("decorate")) {
-                decorate((Token) args[0], (TreeDecorator.Context) args[1]);
+                Token token = (Token) args[0];
+                if (token.snapshot != snapshot) return null;
+                WorldgenCompatBridge.INSTANCE.decorateTree(args[1], token.decorators, () -> available() && token.snapshot == snapshot);
             }
         } catch (RuntimeException error) {
             if (error instanceof CancellationException && error.getSuppressed().length == 0) return null;
@@ -119,45 +143,6 @@ public final class WildVineWorldgen extends RetainingSectionParser implements Li
         }
         return null;
     }
-    private void decorate(Token token, TreeDecorator.Context context) {
-        if (token.snapshot != snapshot) return;
-        RandomSource random = context.random();
-        WorldGenLevel level = (WorldGenLevel) context.level();
-        Iterable<BlockPos> leaves = context.leaves();
-        List<Written> written = new ArrayList<>();
-        try {
-            for (Resolved decoration : token.decorators) decoration.decoration.place(new VineDecoration.Space<BlockPos>() {
-                @Override public Iterable<BlockPos> leaves() { return leaves; }
-                @Override public BlockPos below(BlockPos pos, int count) { return pos.below(count); }
-                @Override public boolean air(BlockPos pos) { return context.isAir(pos); }
-                @Override public void set(BlockPos pos, boolean head) {
-                    if (!available() || token.snapshot != snapshot) throw new CancellationException();
-                    if (!level.ensureCanWrite(pos)) throw new CancellationException("Grape target is outside the writable generation area");
-                    BlockState before = level.getBlockState(pos), after = head ? decoration.head : decoration.body;
-                    if (!before.isAir()) throw new CancellationException("Grape target changed during generation");
-                    var states = CapturedBlockWrite.activeStates(level);
-                    var capture = states == null ? null : new CapturedBlockWrite(states, pos, after);
-                    written.add(new Written(pos, before, after, capture));
-                    try { context.setBlock(pos, after); } finally { if (capture != null) capture.capture(); }
-                    if (!available() || token.snapshot != snapshot) throw new CancellationException();
-                    if (level.getBlockState(pos) != after) throw new IllegalStateException("Native grape write rejected");
-                }
-                @Override public int nextInt(int bound) { return random.nextInt(bound); }
-                @Override public float nextFloat() { return random.nextFloat(); }
-            });
-            if (!available() || token.snapshot != snapshot) throw new CancellationException();
-        } catch (RuntimeException error) {
-            for (int index = written.size() - 1; index >= 0; index--) {
-                Written value = written.get(index);
-                try {
-                    if (value.capture != null) { value.capture.restore(); continue; }
-                    if (level.getBlockState(value.pos) != value.after) continue;
-                    context.setBlock(value.pos, value.before);
-                    if (level.getBlockState(value.pos) != value.before) error.addSuppressed(new IllegalStateException("Native grape rollback rejected"));
-                } catch (RuntimeException rollback) { error.addSuppressed(rollback); }
-            }
-            throw error;
-        }
-    }
+
     @Override public void close() { closed = true; ready = false; snapshot = new Snapshot(Map.of()); if (hook != null) hook.close(); }
 }

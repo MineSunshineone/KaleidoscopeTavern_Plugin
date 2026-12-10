@@ -1,8 +1,7 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.effect.EffectEntities;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.effect.EffectEntities;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.util.Vector;
@@ -34,14 +33,13 @@ final class ExperienceDrain implements AutoCloseable {
         if(closed||!(actor instanceof Player player)||!Bukkit.isOwnedByCurrentRegion(actor)||!effects.has(actor.getUniqueId(),EFFECT))return;
         changed(player);var scope=scopes.get(player.getUniqueId());if(scope==null)return;
         try{
-            net.minecraft.world.entity.player.Player nativePlayer=(net.minecraft.world.entity.player.Player)CraftEntityProxy.INSTANCE.getEntity(player);
             // Source writes the native delay before testing the pulse. Bukkit's setter adds a
             // PLUGIN cooldown event, which is not part of either this reset or the natural pickup.
-            nativePlayer.takeXpDelay=0;
+            EffectCompatBridge.INSTANCE.resetTakeXpDelay(player);
             // CraftEntity's totalEntityAge is persisted, unlike the source's per-player tickCount.
-            if(nativePlayer.tickCount%ExperienceDrainRules.INTERVAL!=0)return;
+            if(EffectCompatBridge.INSTANCE.tickCount(player)%ExperienceDrainRules.INTERVAL!=0)return;
             long pulse=++scope.pulse;var point=player.getLocation();var area=player.getBoundingBox().expand(ExperienceDrainRules.RADIUS);
-            EffectEntities.visit(plugin,player,area,net.minecraft.world.entity.ExperienceOrb.class,ExperienceOrb.class,()->live(scope,pulse),orb->process(scope,pulse,point,orb)).whenComplete((ignored,error)->{if(error!=null)report(scope,error);});
+            EffectEntities.visit(plugin,player,area,EffectCompatBridge.INSTANCE.experienceOrbEntityClass(),ExperienceOrb.class,()->live(scope,pulse),orb->process(scope,pulse,point,orb)).whenComplete((ignored,error)->{if(error!=null)report(scope,error);});
         }catch(RuntimeException error){report(scope,error);}
     }
     private void process(Scope scope,long pulse,Location snapshot,ExperienceOrb orb){
@@ -50,9 +48,8 @@ final class ExperienceDrain implements AutoCloseable {
             boolean shared=Bukkit.isOwnedByCurrentRegion(scope.actor);Location feet=snapshot;if(shared){if(scope.actor.getWorld()!=scope.world)return;feet=scope.actor.getLocation();}
             var position=orb.getLocation();var pull=ExperienceDrainRules.pull(feet.getX(),feet.getY(),feet.getZ(),position.getX(),position.getY(),position.getZ());if(!live(scope,pulse))return;
             if(pull.touch()&&shared){
-                net.minecraft.world.entity.player.Player nativePlayer=(net.minecraft.world.entity.player.Player)CraftEntityProxy.INSTANCE.getEntity(scope.actor);
-                ((net.minecraft.world.entity.ExperienceOrb)CraftEntityProxy.INSTANCE.getEntity(orb)).playerTouch(nativePlayer);
-                if(Bukkit.isOwnedByCurrentRegion(scope.actor))nativePlayer.takeXpDelay=0;
+                EffectCompatBridge.INSTANCE.playerTouchOrb(orb,scope.actor);
+                if(Bukkit.isOwnedByCurrentRegion(scope.actor))EffectCompatBridge.INSTANCE.resetTakeXpDelay(scope.actor);
             }
             else orb.setVelocity(new Vector(pull.x(),pull.y(),pull.z()));
         }catch(RuntimeException error){report(scope,error);}

@@ -2,8 +2,8 @@ package ict.minesunshineone.tavern.plugin;
 
 import ict.minesunshineone.tavern.item.DrinkTooltips;
 
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.block.entity.WorkstationController;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.block.WorkstationController;
 import ict.minesunshineone.tavern.block.entity.PressingTubController;
 import ict.minesunshineone.tavern.block.entity.BarrelController;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
@@ -43,8 +43,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     public ict.minesunshineone.tavern.block.entity.Chalkboards chalkboards(){return chalkboards;}
     private ict.minesunshineone.tavern.item.WornStringLights wornLights;
     private ict.minesunshineone.tavern.item.StringLightMining lightMining;
-    public boolean ictMineStringLight(org.bukkit.entity.Player player,net.momirealms.craftengine.core.entity.furniture.Furniture furniture,boolean afterBreak){return !isEnabled()||lightMining==null||lightMining.function(player,furniture,afterBreak);}
-    private ict.minesunshineone.kaleidoscope.block.NativeShapeUnload shapeUnload;
+    private net.kaleidoscope.lib.block.NativeShapeUnload shapeUnload;
     private BarrelRecipes barrelRecipes;
     private BarrelFluids barrelFluids;
     private CocktailIngredients cocktailIngredients;
@@ -55,12 +54,9 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     private ict.minesunshineone.tavern.item.ShakerOverlay shakerOverlay;
     private ict.minesunshineone.tavern.item.DrinkReturns drinkReturns;
     public ict.minesunshineone.tavern.item.DrinkReturns drinkReturns(){return drinkReturns;}
-    private ict.minesunshineone.kaleidoscope.util.DeferredItemReturns foodReturns;
-    public ict.minesunshineone.kaleidoscope.util.DeferredItemReturns foodReturns(){return foodReturns;}
+    private net.kaleidoscope.lib.util.DeferredItemReturns foodReturns;
+    public net.kaleidoscope.lib.util.DeferredItemReturns foodReturns(){return foodReturns;}
     private ict.minesunshineone.tavern.item.NpcDrinkConsumption npcDrinks;
-    public java.util.function.BiFunction<org.bukkit.entity.LivingEntity,org.bukkit.inventory.ItemStack,java.util.function.Function<Throwable,org.bukkit.inventory.ItemStack>> ictNpcDrinkScope(){return npcDrinks==null?null:npcDrinks.begin();}
-    public java.util.function.BiPredicate<org.bukkit.entity.LivingEntity,org.bukkit.inventory.ItemStack> ictPreserveNpcDrinkPortion(){return npcDrinks==null?null:npcDrinks.preserve();}
-    public java.util.function.BiConsumer<org.bukkit.entity.Player,Object> ictShakerUseTick(){return shakerListener==null?null:shakerListener.nativeUseTick();}
     private PressingRecipes pressingRecipes;
     private TapSources tapSources;
     private ict.minesunshineone.tavern.block.behavior.StorageBlockShapes cabinetNative;
@@ -79,7 +75,6 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     private ict.minesunshineone.tavern.crop.GrapeShapes grapeShapes;
     private ict.minesunshineone.tavern.worldgen.WildVineWorldgen grapeWorldgen;
     public MolotovManager molotovs() { return molotovs; }
-    public java.util.function.Consumer<org.bukkit.entity.Projectile> ictMolotovHitHandler() { return isEnabled() && molotovs != null ? molotovs::nativeHit : null; }
     public TapSources tapSources() { return tapSources; }
     public PressingRecipes pressingRecipes() { return pressingRecipes; }
     public CocktailIngredients cocktailIngredients() { return cocktailIngredients; }
@@ -89,7 +84,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     public String namespace() { return "kaleidoscope_tavern"; }
     public String commandName() { return "kt"; }
     private ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles sourceDrinkEffects;
-    @Override protected ict.minesunshineone.kaleidoscope.effect.EffectProfiles.LegacySecondProfile legacySecondProfiles() {
+    @Override protected net.kaleidoscope.lib.effect.EffectProfiles.LegacySecondProfile legacySecondProfiles() {
         return sourceDrinkEffects::matches;
     }
     @Override public void onLoad() {
@@ -98,7 +93,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
             sourceDrinkEffects = ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles.load(
                     getDataFolder().toPath().getParent().resolve("CraftEngine/resources/"+namespace()), getResource("pack.zip"));
         } catch (java.io.IOException error) { throw new IllegalStateException("Cannot read the built-in drink effect schema", error); }
-        ict.minesunshineone.kaleidoscope.util.ConsumptionGuards.register(namespace(),getName());
+        net.kaleidoscope.lib.consumption.ConsumptionGuards.register(namespace(),getName());
         try{int count=ict.minesunshineone.tavern.compat.GrapeSoilMigration.apply(getDataFolder().toPath().getParent().resolve("CraftEngine/resources/"+namespace()));if(count>0)getLogger().info("Restored source grape soil selectors; original configuration backed up.");}
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate grape soils; original configuration retained",error);}
         try{int count=ict.minesunshineone.tavern.compat.ShakerMigration.apply(getDataFolder().toPath().getParent().resolve("CraftEngine/resources/"+namespace()),getResource("pack.zip"));if(count>0)getLogger().info("Migrated "+count+" legacy shaker bindings/recognized consume events; original configurations backed up.");}
@@ -111,10 +106,11 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate lamp mining; original configuration retained",error);}
     }
     @Override protected void registerCommands() {
-        registerCommand(commandName(),"酒馆配方与管理",java.util.List.of("ktavern"),new io.papermc.paper.command.brigadier.BasicCommand() {
-            @Override public void execute(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {executeCommand(source.getSender(),commandName(),args);}
-            @Override public java.util.Collection<String> suggest(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {return completeCommand(source.getSender(),args);}
-        });
+        getLifecycleManager().registerEventHandler(io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents.COMMANDS, event ->
+                event.registrar().register(commandName(),"酒馆配方与管理",java.util.List.of("ktavern"),new io.papermc.paper.command.brigadier.BasicCommand() {
+                    @Override public void execute(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {executeCommand(source.getSender(),commandName(),args);}
+                    @Override public java.util.Collection<String> suggest(io.papermc.paper.command.brigadier.CommandSourceStack source,String[] args) {return completeCommand(source.getSender(),args);}
+                }));
     }
     @Override protected java.util.Set<String> additionalStations() { return java.util.Set.of("barrel", "pressing_tub"); }
     @Override protected void additionalStatus(org.bukkit.command.CommandSender sender) {
@@ -148,7 +144,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         var content=getDataFolder().toPath().getParent().resolve("CraftEngine/resources/"+namespace());
         try{int labels=ict.minesunshineone.tavern.compat.ItemLabels.migrate(content,getResource("pack.zip"));if(labels>0)getLogger().info("Filled "+labels+" missing item labels/use components; custom names/configuration backups retained.");}
         catch(java.io.IOException error){getLogger().log(java.util.logging.Level.WARNING,"Cannot migrate item labels; original configuration retained",error);}
-        try{int count=ict.minesunshineone.kaleidoscope.util.ConsumptionGuards.apply(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
+        try{int count=net.kaleidoscope.lib.consumption.ConsumptionGuards.apply(content,java.util.Set.of(namespace()),namespace());if(count>0)getLogger().info("Protected "+count+" Tavern consumables with CE provider guards; original files backed up.");}
         catch(java.io.IOException error){throw new IllegalStateException("Cannot migrate Tavern consumption guards; original configuration retained",error);}
         super.onEnable();
         getServer().getPluginManager().registerEvents(new ict.minesunshineone.tavern.recipe.TavernRecipeDiscovery(this),this);
@@ -195,7 +191,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(paintingShapes, this);
         paintingClientShapes = new ict.minesunshineone.tavern.block.PaintingClientShapes(this);
         getServer().getPluginManager().registerEvents(paintingClientShapes, this);
-        shapeUnload=new ict.minesunshineone.kaleidoscope.block.NativeShapeUnload(()->{if(lightMining!=null)lightMining.suspend();},cabinetNative::close,stoolNative::close,grapeShapes::close,paintingShapes::close);
+        shapeUnload=new net.kaleidoscope.lib.block.NativeShapeUnload(()->{if(lightMining!=null)lightMining.suspend();},cabinetNative::close,stoolNative::close,grapeShapes::close,paintingShapes::close);
         grapeWorldgen = new ict.minesunshineone.tavern.worldgen.WildVineWorldgen(this);
         CraftEngine.instance().packManager().registerConfigSectionParser(grapeWorldgen);
         getServer().getPluginManager().registerEvents(grapeWorldgen, this);
@@ -237,12 +233,12 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         drinkTooltips=new DrinkTooltips(this);
         shakerListener = new ShakerListener(this);
         drinkReturns = new ict.minesunshineone.tavern.item.DrinkReturns(this);
-        foodReturns = new ict.minesunshineone.kaleidoscope.util.DeferredItemReturns(this,getDataFolder().toPath().resolve("pending-food-containers-v1.tsv"));
+        foodReturns = new net.kaleidoscope.lib.util.DeferredItemReturns(this,getDataFolder().toPath().resolve("pending-food-containers-v1.tsv"));
         getServer().getPluginManager().registerEvents(shakerListener, this);
         shakerOverlay=new ict.minesunshineone.tavern.item.ShakerOverlay(this);shakerOverlay.start();
         TavernListener listener = new TavernListener(this);
-        registerNativeConsumption(listener::consume);
-        npcDrinks=new ict.minesunshineone.tavern.item.NpcDrinkConsumption(this);npcDrinks.install();
+        registerConsumption(listener::consume);
+        npcDrinks=new ict.minesunshineone.tavern.item.NpcDrinkConsumption(this, shakerListener::nativeUseTick);npcDrinks.install();
         molotovs = new MolotovManager(this);
         molotovs.start();
         getServer().getPluginManager().registerEvents(new MolotovListener(this), this);

@@ -1,10 +1,10 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectTooltipText;
-import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
+import net.kaleidoscope.lib.effect.EffectTooltipText;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 
 import com.google.gson.*;
-import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import ict.minesunshineone.tavern.block.behavior.DrinkBehavior;
 import ict.minesunshineone.tavern.effect.TavernEffects;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
@@ -105,7 +105,7 @@ public final class DrinkTooltips implements NetworkItemProcessor,Listener,AutoCl
     private void report(Throwable error){if(reported.compareAndSet(false,true))plugin.getLogger().log(java.util.logging.Level.WARNING,"Cannot project a drink tooltip; original item/previous definitions retained",error);}
     private void refresh(org.bukkit.plugin.Plugin owner){
         if(owner==null||!owner.isEnabled())return;
-        for(var player:Bukkit.getOnlinePlayers())SafeScheduling.safeSchedule(player,owner,()->{if(owner.isEnabled()&&Bukkit.getPlayer(player.getUniqueId())==player)player.updateInventory();});
+        for(var player:Bukkit.getOnlinePlayers())SafeScheduler.runEntity(owner,player,()->{if(owner.isEnabled()&&Bukkit.getPlayer(player.getUniqueId())==player)player.updateInventory();});
     }
     @Override public void close(){
         closed=true;definitions=Map.of();

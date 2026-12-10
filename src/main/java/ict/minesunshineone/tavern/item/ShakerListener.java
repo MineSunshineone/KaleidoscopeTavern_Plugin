@@ -1,16 +1,15 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
-import ict.minesunshineone.kaleidoscope.util.SafeScheduling;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.entity.LivingEntity;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.MixologyRules;
 import ict.minesunshineone.tavern.block.entity.ShakerController;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
+import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.world.BlockPos;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -23,8 +22,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -60,10 +57,10 @@ public final class ShakerListener implements Listener,AutoCloseable {
     @EventHandler public void join(PlayerJoinEvent event){event.getPlayer().getScheduler().run(plugin,task->repairInventory(event.getPlayer()),null);}
     @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){repairOnline();}
     @EventHandler(priority=EventPriority.MONITOR) public void slotChanged(io.papermc.paper.event.player.PlayerInventorySlotChangeEvent event){
-        var stack=event.getNewItemStack();if(enabled()&&ShakerData.shaker(stack)&&(ShakerData.legacyLore(stack)||stack.getData(DataComponentTypes.CONSUMABLE)!=null&&stack.getData(DataComponentTypes.CONSUMABLE).animation()==ItemUseAnimation.DRINK))event.getPlayer().getScheduler().run(plugin,task->repairSlot(event.getPlayer(),event.getSlot()),null);
+        var stack=event.getNewItemStack();if(enabled()&&ShakerData.shaker(stack)&&(ShakerData.legacyLore(stack)||TavernDataComponents.isDrinkConsumable(stack)))event.getPlayer().getScheduler().run(plugin,task->repairSlot(event.getPlayer(),event.getSlot()),null);
     }
     private static String token(ItemStack item){return item==null||item.isEmpty()||!item.getPersistentDataContainer().has(TOKEN,PersistentDataType.STRING)?null:item.getPersistentDataContainer().get(TOKEN,PersistentDataType.STRING);}
-    private Object data(ItemStack item){return ItemStackUtils.wrap(item).getExactComponent(DataComponents.CUSTOM_DATA);}
+    private Object data(ItemStack item){return TavernDataComponents.customDataExact(item);}
     private boolean current(Use use){
         if(!enabled()||uses.get(use.id)!=use||!Bukkit.isOwnedByCurrentRegion(use.actor)||!use.actor.isValid()||!use.actor.getWorld().getUID().equals(use.world))return false;
         Player online=Bukkit.getPlayer(use.id);if(online!=null&&online!=use.actor)return false;
@@ -90,9 +87,9 @@ public final class ShakerListener implements Listener,AutoCloseable {
             if(ShakerData.result(held)!=null){event.setUseItemInHand(Event.Result.DENY);return;}
             var ingredients=ShakerData.ingredients(held);
             if(ingredients.size()!=3){event.setUseItemInHand(Event.Result.DENY);if(!ingredients.isEmpty())player.sendActionBar(Component.translatable("message.kaleidoscope_tavern.shaker.amount_too_low"));return;}
-            var repaired=ShakerData.repairUse(held);if(repaired!=null)held.setData(DataComponentTypes.CONSUMABLE,repaired.getData(DataComponentTypes.CONSUMABLE));
-            if(held.getData(DataComponentTypes.CONSUMABLE)==null){var template=Items.create("kaleidoscope_tavern:shaker",1);var component=template==null?null:template.getData(DataComponentTypes.CONSUMABLE);if(component==null){event.setUseItemInHand(Event.Result.DENY);return;}held.setData(DataComponentTypes.CONSUMABLE,component);}
-            String lease=UUID.randomUUID().toString();held.editPersistentDataContainer(tags->tags.set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease);use.data=data(held);
+            var repaired=ShakerData.repairUse(held);if(repaired!=null)TavernDataComponents.copyExactComponent(repaired,held,DataComponentKeys.CONSUMABLE);
+            if(!TavernDataComponents.hasConsumable(held)){var template=Items.create("kaleidoscope_tavern:shaker",1);if(template==null||!TavernDataComponents.copyExactComponent(template,held,DataComponentKeys.CONSUMABLE)){event.setUseItemInHand(Event.Result.DENY);return;}}
+            String lease=UUID.randomUUID().toString();held.editMeta(meta->meta.getPersistentDataContainer().set(TOKEN,PersistentDataType.STRING,lease));var use=new Use(player,event.getHand(),ItemStackUtils.unwrap(held),held,lease);use.data=data(held);
             Use replaced=null;boolean accepted;synchronized(uses){accepted=enabled();if(accepted)replaced=uses.put(use.id,use);}if(!accepted){repair(player,use);return;}if(replaced!=null)retire(replaced);
             use.task=player.getScheduler().runAtFixedRate(plugin,task->tick(use),()->retire(use),1,1);if(use.task==null)retire(use);else if(!enabled()||uses.get(use.id)!=use)use.task.cancel();
         }catch(RuntimeException error){event.setUseItemInHand(Event.Result.DENY);var use=uses.get(player.getUniqueId());if(use!=null&&use.actor==player)stop(use);plugin.getLogger().log(java.util.logging.Level.WARNING,"Cannot start shaker; original contents retained",error);player.sendActionBar(Component.text("雪克杯数据异常，已保留原物品"));}
@@ -109,16 +106,8 @@ public final class ShakerListener implements Listener,AutoCloseable {
         try{
             if(!current(use)){stop(use);return;}
             if(actor.getActiveItemRemainingTime()%10==0&&!actor.isSilent())actor.getWorld().playSound(actor.getLocation(),"kaleidoscope_tavern:item.shaker.shaking",SoundCategory.PLAYERS,.75f+ThreadLocalRandom.current().nextFloat()*.2f,.8f+ThreadLocalRandom.current().nextFloat()*.2f);
-            if(actor.getActiveItemUsedTime()>110)((LivingEntity)net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity(actor)).releaseUsingItem();
+            if(actor.getActiveItemUsedTime()>110)ItemCompatBridge.INSTANCE.releaseUsingItem(actor);
         }catch(RuntimeException error){if(!use.reported){use.reported=true;plugin.getLogger().log(java.util.logging.Level.SEVERE,"Native shaker use aborted; original contents retained",error);}stop(use);}
-    }
-    public static final class TickAdvice {
-        @net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.OnMethodEnter
-        @SuppressWarnings({"rawtypes","unchecked"}) public static void enter(@net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.This Object stack,@net.momirealms.craftengine.libraries.bytebuddy.asm.Advice.Argument(1) Object nativeActor)throws ReflectiveOperationException{
-            if(nativeActor==null)return;org.bukkit.plugin.Plugin owner=Bukkit.getPluginManager().getPlugin("KaleidoscopeTavernPlugin");if(owner==null||!owner.isEnabled())return;
-            Object callback=owner.getClass().getMethod("ictShakerUseTick").invoke(owner);if(!(callback instanceof java.util.function.BiConsumer tick))return;
-            org.bukkit.entity.Entity actor=((net.minecraft.world.entity.Entity)nativeActor).getBukkitEntity();if(actor instanceof Player player)tick.accept(player,stack);
-        }
     }
     @EventHandler(priority=EventPriority.HIGHEST)
     public void release(PlayerStopUsingItemEvent event){var use=uses.get(event.getPlayer().getUniqueId());if(use==null||use.actor!=event.getPlayer()||use.settling)return;try{if(current(use)&&ItemStackUtils.unwrap(event.getItem())==use.stack)finish(use,event.getTicksHeldFor());}finally{stop(use);}}
@@ -143,7 +132,7 @@ public final class ShakerListener implements Listener,AutoCloseable {
     }
     private void clearHeld(Player player){
         var held=player.getInventory().getItemInMainHand();var use=uses.get(player.getUniqueId());if(use!=null&&use.actor==player&&use.hand==EquipmentSlot.HAND)stop(use);
-        if(player.hasActiveItem()&&ItemStackUtils.unwrap(player.getActiveItem())==ItemStackUtils.unwrap(held))player.clearActiveItem();ShakerData.write(held,List.of(),null,plugin.cocktailIngredients());held.editPersistentDataContainer(tags->tags.remove(TOKEN));player.getWorld().playSound(player.getLocation(),"minecraft:item.bottle.fill",SoundCategory.PLAYERS,1,1);
+        if(player.hasActiveItem()&&ItemStackUtils.unwrap(player.getActiveItem())==ItemStackUtils.unwrap(held))player.clearActiveItem();ShakerData.write(held,List.of(),null,plugin.cocktailIngredients());held.editMeta(meta->meta.getPersistentDataContainer().remove(TOKEN));player.getWorld().playSound(player.getLocation(),"minecraft:item.bottle.fill",SoundCategory.PLAYERS,1,1);
     }
     private void finish(Use use,int ticks){
         if(use.settling||!current(use))return;var outcome=MixologyRules.result(ticks);if(outcome==MixologyRules.Result.NONE)return;use.settling=true;
@@ -159,9 +148,9 @@ public final class ShakerListener implements Listener,AutoCloseable {
     }
     private void retire(Use use){synchronized(uses){uses.remove(use.id,use);}if(use.task!=null)use.task.cancel();}
     private void repair(Player player,Use use){
-        if(!Bukkit.isOwnedByCurrentRegion(player))return;for(int slot=0;slot<player.getInventory().getSize();slot++){var item=player.getInventory().getItem(slot);if(use.token.equals(token(item)))item.editPersistentDataContainer(tags->tags.remove(TOKEN));}
+        if(!Bukkit.isOwnedByCurrentRegion(player))return;for(int slot=0;slot<player.getInventory().getSize();slot++){var item=player.getInventory().getItem(slot);if(use.token.equals(token(item)))item.editMeta(meta->meta.getPersistentDataContainer().remove(TOKEN));}
         if(use.shown&&plugin.activation()==activation&&Bukkit.getPluginManager().getPlugin(plugin.getName())==plugin&&!uses.containsKey(use.id))player.sendActionBar(Component.empty());
     }
-    private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else SafeScheduling.safeSchedule(use.actor,Bukkit.getPluginManager().getPlugin("CraftEngine"),()->repair(use.actor,use));}
+    private void stop(Use use){retire(use);if(Bukkit.isOwnedByCurrentRegion(use.actor))repair(use.actor,use);else SafeScheduler.runEntity(Bukkit.getPluginManager().getPlugin("CraftEngine"),use.actor,()->repair(use.actor,use));}
     @Override public void close(){List<Use> retiring;synchronized(uses){if(closed)return;closed=true;retiring=List.copyOf(uses.values());}for(var use:retiring)stop(use);}
 }

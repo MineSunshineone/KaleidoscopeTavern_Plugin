@@ -1,8 +1,7 @@
 package ict.minesunshineone.tavern.effect;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectEntities;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
+import net.kaleidoscope.lib.effect.EffectEntities;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.*;
@@ -34,7 +33,7 @@ final class Vision implements AutoCloseable {
     void tick(LivingEntity actor,int remaining){
         if(closed||!due(remaining)||!Bukkit.isOwnedByCurrentRegion(actor))return;changed(actor);var scope=scopes.get(actor.getUniqueId());if(scope==null)return;
         long pulse=++scope.pulse;var fresh=new AtomicBoolean();
-        try{EffectEntities.visit(plugin,actor,actor.getBoundingBox().expand(radius(scope.level)),net.minecraft.world.entity.LivingEntity.class,LivingEntity.class,()->live(scope,pulse),target->{
+        try{EffectEntities.visit(plugin,actor,actor.getBoundingBox().expand(radius(scope.level)),EffectCompatBridge.INSTANCE.livingEntityClass(),LivingEntity.class,()->live(scope,pulse),target->{
             if(target.getUniqueId().equals(scope.id)||target.isDead())return;
             if(!target.hasPotionEffect(PotionEffectType.GLOWING))fresh.set(true);
             target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,60,0));
@@ -42,7 +41,7 @@ final class Vision implements AutoCloseable {
     }
     private void cue(Scope scope,long pulse){
         Runnable sound=()->{if(!live(scope,pulse)||scope.actor.getWorld()!=scope.world||scope.actor.isSilent())return;try{
-            var category=SoundCategory.valueOf(((net.minecraft.world.entity.Entity)CraftEntityProxy.INSTANCE.getEntity(scope.actor)).getSoundSource().name());
+            var category=EffectCompatBridge.INSTANCE.entitySoundSource(scope.actor);
             scope.world.playSound(scope.actor.getLocation(),SOUND,category,1,1);
         }catch(RuntimeException error){report(scope,error);}};
         try{if(Bukkit.isOwnedByCurrentRegion(scope.actor))sound.run();else scope.actor.getScheduler().run(plugin,task->sound.run(),null);}catch(RuntimeException error){report(scope,error);}

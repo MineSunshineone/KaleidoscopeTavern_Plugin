@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.recipe.CocktailIngredients;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -9,8 +9,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import java.util.*;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 
 /** Full ingredient stacks and the undelivered result travel with the shaker item. */
 public final class ShakerData {
@@ -27,10 +25,15 @@ public final class ShakerData {
     public static boolean shaker(ItemStack item) { return Items.id(item).equals("kaleidoscope_tavern:shaker"); }
     public static ItemStack repairUse(ItemStack item){
         if(item==null||item.isEmpty()||!shaker(item))return null;
-        var current=item.getData(DataComponentTypes.CONSUMABLE);
-        if(current==null||current.animation()!=ItemUseAnimation.DRINK||current.consumeSeconds()!=3600||current.hasConsumeParticles()||!current.consumeEffects().isEmpty()||!current.sound().asString().equals("minecraft:intentionally_empty"))return null;
-        var template=Items.create("kaleidoscope_tavern:shaker",1);var next=template==null?null:template.getData(DataComponentTypes.CONSUMABLE);if(next==null||next.animation()!=ItemUseAnimation.NONE)return null;
-        var fixed=item.clone();fixed.setData(DataComponentTypes.CONSUMABLE,current.toBuilder().animation(next.animation()).build());return fixed;
+        Map<String,Object> current=TavernDataComponents.consumableMap(item);
+        if(current==null||!"drink".equals(TavernDataComponents.consumableAnimation(current))||TavernDataComponents.consumableSeconds(current)!=3600f||TavernDataComponents.consumableHasParticles(current)||!TavernDataComponents.consumableEffectsEmpty(current)||!"minecraft:intentionally_empty".equals(TavernDataComponents.consumableSound(current)))return null;
+        ItemStack template=Items.create("kaleidoscope_tavern:shaker",1);
+        Map<String,Object> next=template==null?null:TavernDataComponents.consumableMap(template);
+        if(next==null||!"none".equals(TavernDataComponents.consumableAnimation(next)))return null;
+        ItemStack fixed=item.clone();
+        current.put("animation","none");
+        TavernDataComponents.setConsumableMap(fixed,current);
+        return fixed;
     }
     public static boolean legacy(ItemStack item) { return !item.getPersistentDataContainer().has(STORAGE) && item.getPersistentDataContainer().has(LEGACY); }
     public static boolean legacyLore(ItemStack item){
@@ -102,11 +105,11 @@ public final class ShakerData {
     }
     private static List<Component> lines(List<ItemStack> ingredients,ItemStack result,CocktailIngredients definitions){
         List<Component> lines=new ArrayList<>();
-        if(result!=null)lines.add(definitions==null?legacyLine(result):line(result.effectiveName(),-1));
-        else for(var ingredient:ingredients){var definition=definitions==null?null:definitions.get(Items.id(ingredient));lines.add(definitions==null?legacyLine(ingredient):line(ingredient.effectiveName(),definition==null?-1:definition.color()));}
+        if(result!=null)lines.add(definitions==null?legacyLine(result):line(TavernDataComponents.effectiveName(result),-1));
+        else for(var ingredient:ingredients){var definition=definitions==null?null:definitions.get(Items.id(ingredient));lines.add(definitions==null?legacyLine(ingredient):line(TavernDataComponents.effectiveName(ingredient),definition==null?-1:definition.color()));}
         return lines;
     }
-    private static Component legacyLine(ItemStack item){return Component.text("▶ ",NamedTextColor.GRAY).append(item.effectiveName()).decoration(TextDecoration.ITALIC,false);}
+    private static Component legacyLine(ItemStack item){return Component.text("▶ ",NamedTextColor.GRAY).append(TavernDataComponents.effectiveName(item)).decoration(TextDecoration.ITALIC,false);}
     static Component line(Component name,int color){return Component.text("▶ ",NamedTextColor.GRAY).append(name.color(color<0?NamedTextColor.GRAY:net.kyori.adventure.text.format.TextColor.color(color))).decoration(TextDecoration.ITALIC,false).insertion(LORE_MARKER);}
     static List<Component> mergeLore(List<Component> current,List<Component> before,List<Component> generated){
         var extra=current==null?new ArrayList<Component>():new ArrayList<>(current);

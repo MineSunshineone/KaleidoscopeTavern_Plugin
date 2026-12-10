@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import org.bukkit.event.*;

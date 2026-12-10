@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.addons.block.StateBlockShape;
+import net.kaleidoscope.lib.block.StateBlockShape;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;

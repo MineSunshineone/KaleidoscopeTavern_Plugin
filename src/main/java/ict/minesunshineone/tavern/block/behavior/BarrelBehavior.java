@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.block.entity.BarrelController;
 import ict.minesunshineone.tavern.block.entity.BarrelPartController;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;

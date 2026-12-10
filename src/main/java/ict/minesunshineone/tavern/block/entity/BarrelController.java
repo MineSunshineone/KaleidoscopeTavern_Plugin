@@ -1,8 +1,8 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.block.entity.WorkstationController;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.block.WorkstationController;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.item.DrinkData;
 import ict.minesunshineone.tavern.item.DrinkTooltipText;
 import net.kyori.adventure.text.Component;
@@ -179,7 +179,7 @@ public final class BarrelController extends WorkstationController {
     private void info(Player player) {
         if (brew.quality > 0) {
             var output=outputs.isEmpty()?ItemStack.empty():outputs.getFirst();
-            player.sendActionBar(brewingInfo(output.isEmpty()?Component.empty():output.effectiveName(),output.getAmount(),brew.quality,brew.remaining));
+            player.sendActionBar(brewingInfo(output.isEmpty()?Component.empty():ict.minesunshineone.tavern.item.TavernDataComponents.effectiveName(output),output.getAmount(),brew.quality,brew.remaining));
         }
         else message(player, (brew.open ? "开盖" : "关盖") + "；液体 " + fluidAmount + "/4000 mB；原料 " + inputs.size() + "/4 槽；"
                 + (blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty("formed"), false) ? "顶部中心投料/取回，顶部边缘空手关盖" : "潜行空手切换盖子"));

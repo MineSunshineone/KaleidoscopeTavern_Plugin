@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.effect.TavernEffects;
 import com.google.gson.*;
@@ -49,9 +49,8 @@ public final class DrinkSplash {
             else custom.add(new Effect(effect.id(), effect.ticks(), effect.amplifier(), 1));
         }
         if (weights > 0) meta.setColor(Color.fromRGB((int) (red / weights), (int) (green / weights), (int) (blue / weights)));
-        var wineMeta = wine.getItemMeta();
-        if (wineMeta != null && wineMeta.hasItemModel()) meta.setItemModel(wineMeta.getItemModel());
         potionItem.setItemMeta(meta);
+        TavernDataComponents.copyItemModel(wine, potionItem);
         JsonArray data = new JsonArray();
         for (Effect effect : custom) {
             JsonObject entry = new JsonObject(); entry.addProperty("id", effect.id()); entry.addProperty("ticks", effect.ticks()); entry.addProperty("amplifier", effect.amplifier()); data.add(entry);

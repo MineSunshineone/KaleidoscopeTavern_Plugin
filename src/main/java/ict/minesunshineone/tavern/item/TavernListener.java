@@ -1,13 +1,11 @@
 package ict.minesunshineone.tavern.item;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.GameMode;
 import org.bukkit.inventory.ItemStack;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 
 public final class TavernListener {
     private final KaleidoscopeTavernPlugin plugin;
@@ -17,9 +15,9 @@ public final class TavernListener {
     public void consume(LivingEntity player, ItemStack item) {
         String id = Items.id(item);
         if(player instanceof Player actor&&actor.getGameMode()==GameMode.CREATIVE&&(id.startsWith(plugin.namespace()+":")||DrinkData.isDrink(id))){
-            var consumable=item.getData(DataComponentTypes.CONSUMABLE);var remainder=item.getData(DataComponentTypes.USE_REMAINDER);
+            ItemStack remainder=TavernDataComponents.useRemainderItem(item);
             // The source's IHasContainer returns a container in creative; vanilla USE_REMAINDER does not.
-            if(consumable!=null&&consumable.animation()==ItemUseAnimation.DRINK&&remainder!=null)plugin.foodReturns().defer(actor,remainder.transformInto());
+            if(TavernDataComponents.isDrinkConsumable(item)&&remainder!=null)plugin.foodReturns().defer(actor,remainder);
         }
         if (!plugin.effectProfiles().contains(id) && !CocktailData.signature(item)) return;
         boolean bottled = DrinkData.bottled(plugin,id);

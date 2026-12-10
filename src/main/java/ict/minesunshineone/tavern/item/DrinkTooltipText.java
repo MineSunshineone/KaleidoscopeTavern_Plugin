@@ -2,7 +2,7 @@ package ict.minesunshineone.tavern.item;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
-import ict.minesunshineone.kaleidoscope.effect.EffectTooltipText;
+import net.kaleidoscope.lib.effect.EffectTooltipText;
 import java.util.*;
 
 /** Source PotionUtils formatting, with vanilla attribute information supplied by Paper. */

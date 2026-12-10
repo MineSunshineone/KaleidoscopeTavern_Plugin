@@ -1,16 +1,10 @@
 package ict.minesunshineone.tavern.block.entity;
 
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
+import ict.minesunshineone.tavern.block.BlockCompatBridge;
 import ict.minesunshineone.tavern.block.entity.render.*;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.registry.data.dialog.*;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
-import io.papermc.paper.registry.data.dialog.input.*;
-import io.papermc.paper.registry.data.dialog.type.DialogType;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.momirealms.craftengine.bukkit.entity.furniture.BukkitFurniture;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.entity.furniture.*;
@@ -144,17 +138,8 @@ public final class TextBoards implements AutoCloseable {
         private void sound(Player player,String sound){location().getWorld().playSound(location(),sound,SoundCategory.BLOCKS,1,1);}
         private void edit(Player player){
             long version=revision,generation=plugin.contentGeneration(),activation=plugin.activation();int limit=maximum();
-            var choices=Arrays.stream(BoardTextData.Alignment.values()).map(align->SingleOptionDialogInput.OptionEntry.create(align.name(),Component.text(switch(align){case LEFT->"左对齐";case CENTER->"居中";case RIGHT->"右对齐";}),align==data.alignment())).toList();
-            var textInput=DialogInput.text("text",Component.text("文字")).width(300).initial(data.text().substring(0,Math.min(data.text().length(),limit))).maxLength(limit).multiline(TextDialogInput.MultilineOptions.create(null,120)).build();
-            var alignInput=DialogInput.singleOption("align",Component.text("对齐"),choices).build();
-            var action=DialogAction.customClick((response,audience)->{
-                if(audience!=player)return;String value=response.getText("text"),align=response.getText("align");if(value==null||align==null||value.length()>limit)return;
-                BoardTextData.Alignment alignment;try{alignment=BoardTextData.Alignment.valueOf(align);}catch(IllegalArgumentException bad){return;}
-                player.getScheduler().run(plugin,task->{if(!active()||plugin.contentGeneration()!=generation||plugin.activation()!=activation||revision!=version||data.waxed()||!permitted(player)||busy||revision!=version||data.waxed())return;Item item=output();if(item!=null)apply(data.edit(value,alignment,limit),item);},null);
-            },ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(2)).build());
-            var base=DialogBase.builder(Component.text(sandwich?"编辑花卉立牌":"编辑黑板")).canCloseWithEscape(true).pause(false).inputs(List.of(textInput,alignInput)).build();
-            var type=DialogType.confirmation(ActionButton.builder(Component.text("保存")).action(action).build(),ActionButton.builder(Component.text("取消")).build());
-            player.showDialog(Dialog.create(factory->factory.empty().base(base).type(type)));
+            BlockCompatBridge.INSTANCE.openBoardEditor(player,sandwich,data.text(),data.alignment(),limit,(value,alignment)->
+                player.getScheduler().run(plugin,task->{if(!active()||plugin.contentGeneration()!=generation||plugin.activation()!=activation||revision!=version||data.waxed()||!permitted(player)||busy||revision!=version||data.waxed())return;Item item=output();if(item!=null)apply(data.edit(value,alignment,limit),item);},null));
         }
     }
     public static final class Drops extends SingleItemLootEntryContainer {

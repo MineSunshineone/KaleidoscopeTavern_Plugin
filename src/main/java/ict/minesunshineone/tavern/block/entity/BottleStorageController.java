@@ -4,8 +4,8 @@ import ict.minesunshineone.tavern.block.entity.render.BottleStorageContents;
 import ict.minesunshineone.tavern.item.*;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CabinetItems;
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -24,7 +24,7 @@ import net.momirealms.craftengine.proxy.minecraft.world.level.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.GameRules;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.block.*;
@@ -129,7 +129,7 @@ public final class BottleStorageController extends BlockEntityController {
             if(!launched) {
                 if(!destroyed&&items[slot].isEmpty())set(slot,original);
                 else if(Bukkit.isOwnedByCurrentRegion(origin)&&origin.getWorld().isChunkLoaded(origin.getBlockX()>>4,origin.getBlockZ()>>4)
-                        &&(!destroyed||Boolean.TRUE.equals(origin.getWorld().getGameRuleValue(GameRules.BLOCK_DROPS))))origin.getWorld().dropItem(origin,original);
+                        &&(!destroyed||GameRuleCompat.blockDrops(origin.getWorld())))origin.getWorld().dropItem(origin,original);
             }
             changed();
         }
@@ -150,7 +150,7 @@ public final class BottleStorageController extends BlockEntityController {
     @Override public void preBlockStateChange(ImmutableBlockState state){dirty=true;}
     @Override public void onLoad(){contents.display.activate();dirty=true;if(kind==BottleStorageKind.CIRCULAR){particleWorld=world().getUID();particles();}tick();}
     @Override public void onUnload(){contents.display.deactivate();if(particleWorld!=null){plugin.circularRackParticles().update(particleWorld,blockEntity.pos,this,false);particleWorld=null;}Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;}
-    @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS)))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
+    @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
     @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Base64.getEncoder().encodeToString(item.serializeAsBytes()));}tag.put(kind.dataKey,data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace bottle inventory during an item transfer");

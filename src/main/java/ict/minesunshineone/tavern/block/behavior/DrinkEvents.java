@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.block.behavior;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import ict.minesunshineone.tavern.block.entity.DrinkController;
 import ict.minesunshineone.tavern.item.DrinkData;
 import ict.minesunshineone.tavern.item.DrinkSplash;
@@ -44,7 +44,7 @@ public final class DrinkEvents implements Listener {
         var shooter = projectile.getShooter();
         if (shooter instanceof Player player) {
             if (!Bukkit.isOwnedByCurrentRegion(player) || !BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.BREAK, block.getLocation())) return;
-        } else if (shooter instanceof Entity && !Boolean.TRUE.equals(block.getWorld().getGameRuleValue(GameRules.MOB_GRIEFING))) return;
+        } else if (shooter instanceof Entity && !net.kaleidoscope.lib.compat.GameRuleCompat.mobGriefing(block.getWorld())) return;
         if(!plugin.isEnabled()||plugin.activation()!=activation||plugin.contentGeneration()!=generation||!Bukkit.isOwnedByCurrentRegion(block.getLocation())
                 ||shooter instanceof Player player&&!Bukkit.isOwnedByCurrentRegion(player)||CraftEngineBlocks.getCustomBlockState(block)!=state
                 ||storage.getBlockEntityAtIfLoaded(pos,false)!=entity||!controller.matches(state,before))return;

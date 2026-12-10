@@ -3,7 +3,7 @@ package ict.minesunshineone.tavern.block.entity;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.CabinetItems;
 import ict.minesunshineone.tavern.block.entity.render.BarCabinetContents;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -21,7 +21,7 @@ import net.momirealms.craftengine.proxy.bukkit.craftbukkit.inventory.CraftInvent
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.GameRules;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.inventory.*;
@@ -106,7 +106,7 @@ public final class BarCabinetController extends BlockEntityController {
         destroyed=true;
         contents.display.deactivate();
         ItemStack[] drops={copy(items[0]),copy(items[1])};Arrays.fill(items,ItemStack.empty());wide=false;Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;
-        if(blockEntity.world!=null&&Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS)))for(ItemStack drop:drops)if(!drop.isEmpty())world().dropItem(location(),drop);
+        if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(ItemStack drop:drops)if(!drop.isEmpty())world().dropItem(location(),drop);
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data=new CompoundTag();data.putInt("version",1);data.putBoolean("wide",wide);

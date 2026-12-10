@@ -10,33 +10,70 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('1.0.0').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    disableAutoTargetJvm()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(21)
+}
+
+sourceSets {
+    compat {
+        java.srcDir('src/compat/java')
+    }
+}
+
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
+    // Main sourceSet strictly targets Paper 1.21.1 + CraftEngine 26.11 + kaleidoscope-lib (Java 21 bytecode).
+    compileOnly 'io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT'
     compileOnly "net.momirealms:craft-engine-core:${craftEngineVersion}"
     compileOnly "net.momirealms:craft-engine-bukkit:${craftEngineVersion}"
     compileOnly "net.momirealms:craft-engine-bukkit-proxy:${craftEngineVersion}"
+    compileOnly "net.kaleidoscope:kaleidoscope-lib:${kaleidoscopeLibVersion}"
     compileOnly fileTree(new File(serverHome, 'plugins/CraftEngine/libs')) {
-        include 'net/bytebuddy/**/*-remapped.jar', 'net/kyori/**/*-remapped.jar',
-                'org/snakeyaml/**/*-remapped.jar'
+        include 'net/kyori/**/*-remapped.jar', 'org/snakeyaml/**/*-remapped.jar'
     }
-    compileOnly files(new File(serverHome, 'versions/26.3/shiroha-26.3.jar'))
     compileOnly fileTree(new File(serverHome, 'libraries/io/netty')) {
         include 'netty-transport/**/*.jar', 'netty-common/**/*.jar', 'netty-buffer/**/*.jar'
     }
     compileOnly fileTree(new File(serverHome, 'libraries/com/mojang/datafixerupper')) { include '**/*.jar' }
+    compileOnly fileTree(new File(serverHome, 'libraries/it/unimi/dsi/fastutil')) { include '**/*.jar' }
+
+    // Compat sourceSet isolates MC 26.3 / ByteBuddy adapters while still compiling to Java 21 (major 65).
+    compatCompileOnly 'io.papermc.paper:paper-api:26.3.build.222-stable'
+    compatCompileOnly files(new File(serverHome, 'versions/26.3/shiroha-26.3.jar'))
+    compatCompileOnly fileTree(new File(serverHome, 'plugins/CraftEngine/libs')) {
+        include 'net/bytebuddy/**/*-remapped.jar', 'net/kyori/**/*-remapped.jar',
+                'org/snakeyaml/**/*-remapped.jar'
+    }
+    compatCompileOnly fileTree(new File(serverHome, 'libraries/io/netty')) {
+        include 'netty-transport/**/*.jar', 'netty-common/**/*.jar', 'netty-buffer/**/*.jar'
+    }
+    compatCompileOnly fileTree(new File(serverHome, 'libraries/com/mojang/datafixerupper')) { include '**/*.jar' }
+    compatCompileOnly fileTree(new File(serverHome, 'libraries/it/unimi/dsi/fastutil')) { include '**/*.jar' }
 }
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 25
+
+sourceSets.named('compat') {
+    compileClasspath = configurations.compatCompileClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath = output + compileClasspath
+}
+
+tasks.named('compileCompatJava') {
     doFirst {
-        if (!serverDir.isPresent() || !new File(serverHome, 'plugins/CraftEngine/libs').isDirectory()) {
+        if (!serverDir.isPresent() || !new File(serverHome, 'plugins/CraftEngine/libs').isDirectory()
+                || !new File(serverHome, 'versions/26.3/shiroha-26.3.jar').isFile()) {
             throw new GradleException('Set -PserverDir to an initialized 26.3 server directory with CraftEngine 26.11.')
         }
     }
 }
+
 def bundleCraftEnginePack = tasks.register('bundleCraftEnginePack', Zip) {
     from layout.projectDirectory.dir('pack')
     destinationDirectory = layout.buildDirectory.dir('generated/ce')
@@ -44,11 +81,23 @@ def bundleCraftEnginePack = tasks.register('bundleCraftEnginePack', Zip) {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
+def bundleSourceData = tasks.register('bundleSourceData', Zip) {
+    from layout.projectDirectory.dir('src/main/resources/datapack')
+    destinationDirectory = layout.buildDirectory.dir('generated/datapack')
+    archiveFileName = 'source-data.zip'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
 processResources {
+    exclude 'datapack/**'
     from(bundleCraftEnginePack.flatMap { it.archiveFile })
+    from(bundleSourceData.flatMap { it.archiveFile })
     filesMatching('paper-plugin.yml') { expand(version: project.version) }
 }
 jar {
     archiveBaseName = 'KaleidoscopeTavernPlugin'
+    from(sourceSets.compat.output)
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
     manifest { attributes('paperweight-mappings-namespace': 'mojang') }
 }

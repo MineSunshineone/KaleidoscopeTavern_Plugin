@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.block.entity.render;
 
-import ict.minesunshineone.kaleidoscope.block.entity.render.ItemDisplaySlots;
-import ict.minesunshineone.kaleidoscope.plugin.AddonPlugin;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;

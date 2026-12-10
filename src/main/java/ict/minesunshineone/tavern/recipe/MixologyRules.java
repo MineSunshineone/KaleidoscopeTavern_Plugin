@@ -1,6 +1,6 @@
 package ict.minesunshineone.tavern.recipe;
 
-import ict.minesunshineone.kaleidoscope.effect.EffectProfiles.Effect;
+import net.kaleidoscope.lib.effect.EffectProfiles.Effect;
 import java.util.*;
 
 /** The original release windows and CocktailEffectHelper's seconds-based merge. */

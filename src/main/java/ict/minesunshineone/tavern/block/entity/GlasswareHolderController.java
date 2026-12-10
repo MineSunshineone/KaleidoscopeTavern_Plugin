@@ -2,8 +2,8 @@ package ict.minesunshineone.tavern.block.entity;
 
 import ict.minesunshineone.tavern.block.entity.render.GlasswareHolderContents;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
-import ict.minesunshineone.kaleidoscope.util.Items;
-import ict.minesunshineone.kaleidoscope.util.PreparedPlayerOutput;
+import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.util.PreparedPlayerOutput;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -62,7 +62,7 @@ public final class GlasswareHolderController extends BlockEntityController {
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer){consumer.accept(contents.display);}
     @Override public void onLoad(){contents.display.activate();dirty=true;tick();}
     @Override public void onUnload(){contents.display.deactivate();}
-    @Override public void onRemove(){if(destroyed)return;destroyed=true;contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS)))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
+    @Override public void onRemove(){if(destroyed)return;destroyed=true;contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
     @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<4;slot++)if(!items[slot].isEmpty())data.putString("slot"+slot,Base64.getEncoder().encodeToString(items[slot].serializeAsBytes()));tag.put("tavern_glassware_holder",data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace cup cells during a transfer");
