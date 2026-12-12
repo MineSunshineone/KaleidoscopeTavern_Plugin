@@ -27,7 +27,8 @@ public final class SofaController extends StoolController {
         if(frame.equals(shown))return;
         Item item=cache.computeIfAbsent(connection,value->Item.byId(Key.of(models.asString()+"/"+value)));
         if(item==null||item.isEmpty()){display.publish(Collections.singletonList(null));shown=null;return;}
-        float angle=StoolBodyRules.rotation(StoolBodyRules.facingYaw(facing));
+        // ItemDisplayRenderer applies a built-in 180-degree Y rotation before rendering plain block models.
+        float angle=-StoolBodyRules.facingYaw(facing);
         display.publish(List.of(new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(item,new Vector3f(1),new Quaternionf().rotateY((float)Math.toRadians(angle)),(byte)0,-1),new Vector3f())));shown=frame;
     }
     @Override public boolean hasElement(){return true;}

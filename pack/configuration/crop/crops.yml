@@ -68,7 +68,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_east_west
@@ -81,7 +83,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_north_south
@@ -94,7 +98,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/cross_up_down/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/cross_up_down
@@ -107,7 +113,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/east_west
@@ -120,7 +128,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/north_south
@@ -133,7 +143,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage0/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage0
@@ -146,7 +158,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/six_direction/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/six_direction
@@ -159,7 +173,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage1/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage1
@@ -172,7 +188,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage2/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage2
@@ -185,7 +203,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3
             yaw: 0
         kaleidoscope_tavern:block/plant/grapevine_trellis/single_stage3/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/grapevine_trellis/single_stage3
@@ -514,7 +534,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_east_west
@@ -527,7 +549,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_north_south
@@ -540,7 +564,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/cross_up_down/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/cross_up_down
@@ -553,7 +579,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/east_west
@@ -566,7 +594,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/north_south
@@ -579,7 +609,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage0/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage0
@@ -592,7 +624,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/six_direction/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/six_direction
@@ -605,7 +639,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage1/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage1
@@ -618,7 +654,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage2/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage2
@@ -631,7 +669,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3
             yaw: 0
         kaleidoscope_tavern:block/plant/ice_grapevine_trellis/single_stage3/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/ice_grapevine_trellis/single_stage3
@@ -962,7 +1002,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_east_west
@@ -975,7 +1017,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_north_south
@@ -988,7 +1032,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/cross_up_down/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/cross_up_down
@@ -1001,7 +1047,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/east_west
@@ -1014,7 +1062,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/north_south
@@ -1027,7 +1077,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage0/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage0
@@ -1040,7 +1092,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/six_direction/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/six_direction
@@ -1053,7 +1107,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage1/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage1
@@ -1066,7 +1122,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage2/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage2
@@ -1079,7 +1137,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3
             yaw: 0
         kaleidoscope_tavern:block/plant/gold_grapevine_trellis/single_stage3/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/gold_grapevine_trellis/single_stage3
@@ -1419,7 +1479,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/cross_east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_east_west
@@ -1432,7 +1494,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/cross_north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_north_south
@@ -1445,7 +1509,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/cross_up_down/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/cross_up_down
@@ -1458,7 +1524,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/east_west
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/east_west/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/east_west
@@ -1471,7 +1539,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/north_south
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/north_south/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/north_south
@@ -1484,7 +1554,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/single
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/single/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/single
@@ -1497,7 +1569,9 @@ blocks:
             item: show:kaleidoscope_tavern/plant/trellis/six_direction
             yaw: 0
         kaleidoscope_tavern:block/plant/trellis/six_direction/wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/plant/trellis/six_direction

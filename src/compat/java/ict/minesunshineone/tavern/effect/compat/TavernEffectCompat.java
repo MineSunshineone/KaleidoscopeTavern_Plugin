@@ -8,6 +8,7 @@ import ict.minesunshineone.tavern.effect.WaterWalkingHandle;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -24,7 +25,6 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.kaleidoscope.lib.compat.ItemCompat;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
-import net.kaleidoscope.lib.hook.BridgeBytecode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
@@ -45,15 +45,12 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.core.util.VersionHelper;
-import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.loading.ClassLoadingStrategy;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.pool.TypePool;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.CraftWorldProxy;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
@@ -82,11 +79,10 @@ public final class TavernEffectCompat implements EffectCompatBridge {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
     private static final String RESPAWN_TARGET = "net.minecraft.server.level.ServerPlayer";
-    private static final String RESPAWN_BRIDGE = "ict.minesunshineone.tavern.effect.PlayerRespawnBridge";
     private static final String WATER_TARGET = "net.minecraft.world.entity.Entity";
-    private static final String WATER_BRIDGE = "ict.minesunshineone.tavern.effect.WaterWalkingBridge";
 
     private static final Method JUMP_POWER = declaredMethod(LivingEntity.class, "getJumpPower");
+    private static final MethodHandle KNOWN_MOVEMENT = optionalKnownMovement();
     private static final Field RECEIVED_MOVEMENT = optionalDeclaredField(ServerGamePacketListenerImpl.class, "receivedMovementThisTick");
     private static final Field RECEIVED_MOVE_PACKETS = RECEIVED_MOVEMENT != null ? null
             : optionalDeclaredField(ServerGamePacketListenerImpl.class, "receivedMovePacketCount");
@@ -410,7 +406,20 @@ public final class TavernEffectCompat implements EffectCompatBridge {
 
     @Override
     public MovementRules.Motion knownMovement(Player player) {
-        Vec3 vector = ((ServerPlayer) CraftEntityProxy.INSTANCE.getEntity(player)).getKnownMovement();
+        ServerPlayer nativePlayer = (ServerPlayer) CraftEntityProxy.INSTANCE.getEntity(player);
+        Vec3 vector;
+        if (KNOWN_MOVEMENT != null) {
+            try {
+                vector = (Vec3) KNOWN_MOVEMENT.invokeExact(nativePlayer);
+            } catch (Throwable error) {
+                if (error instanceof Error err) {
+                    throw err;
+                }
+                throw new IllegalStateException("Cannot read ServerPlayer.getKnownMovement", error);
+            }
+        } else {
+            vector = nativePlayer.getDeltaMovement();
+        }
         return new MovementRules.Motion(vector.x, vector.y, vector.z);
     }
 
@@ -583,7 +592,7 @@ public final class TavernEffectCompat implements EffectCompatBridge {
                 foliaMethod = false;
             }
             hasFoliaRespawn = foliaMethod;
-            Class<?> bridge = injectBridge(pluginLoader, playerClass.getClassLoader(), RESPAWN_BRIDGE);
+            Class<?> bridge = NativeHookInstaller.injectClass(playerClass.getClassLoader(), PlayerRespawnBridge.class);
             handlers = (AtomicReference<Consumer<Object>>) bridge.getField("handler").get(null);
             installed = (AtomicBoolean) bridge.getField("installed").get(null);
             if (handlers.get() != null) {
@@ -672,7 +681,7 @@ public final class TavernEffectCompat implements EffectCompatBridge {
                     || actorClass.getDeclaredField("uuid").getType() != UUID.class) {
                 throw new IllegalStateException("Incompatible native collision method/UUID field");
             }
-            Class<?> bridge = injectBridge(pluginLoader, actorClass.getClassLoader(), WATER_BRIDGE);
+            Class<?> bridge = NativeHookInstaller.injectClass(actorClass.getClassLoader(), WaterWalkingBridge.class);
             handlers = (ConcurrentMap<UUID, BiFunction<Object, Object, Object>>) bridge.getField("handlers").get(null);
             installed = (AtomicBoolean) bridge.getField("installed").get(null);
             activeField = bridge.getField("active");
@@ -770,17 +779,12 @@ public final class TavernEffectCompat implements EffectCompatBridge {
         };
     }
 
-    private static Class<?> injectBridge(ClassLoader pluginLoader, ClassLoader serverLoader, String bridgeName)
-            throws ReflectiveOperationException {
+    private static MethodHandle optionalKnownMovement() {
         try {
-            return Class.forName(bridgeName, false, serverLoader);
-        } catch (ClassNotFoundException absent) {
-            var locator = BridgeBytecode.locator(pluginLoader);
-            return new ByteBuddy()
-                    .redefine(TypePool.Default.of(locator).describe(bridgeName).resolve(), locator)
-                    .make()
-                    .load(serverLoader, ClassLoadingStrategy.Default.INJECTION)
-                    .getLoaded();
+            return MethodHandles.publicLookup().findVirtual(
+                    ServerPlayer.class, "getKnownMovement", MethodType.methodType(Vec3.class));
+        } catch (ReflectiveOperationException absentOn1211) {
+            return null;
         }
     }
 

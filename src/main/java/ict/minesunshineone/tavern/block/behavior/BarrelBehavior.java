@@ -89,6 +89,7 @@ public final class BarrelBehavior extends BukkitBlockBehavior implements EntityB
         BarrelController controller = entity == null ? null : entity.controller.get(BarrelController.class, 0);
         if (controller == null) return InteractionResult.PASS;
         BlockPos clicked=context.getClickedPos();
+        if(plugin.tryBarrelUse(player,controller,new Location(world,clicked.x(),clicked.y(),clicked.z())))return InteractionResult.SUCCESS_AND_CANCEL;
         controller.interactPart(player, layer(state), index(state));
         return InteractionResult.SUCCESS_AND_CANCEL;
     }

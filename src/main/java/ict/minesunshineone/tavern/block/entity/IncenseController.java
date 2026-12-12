@@ -21,17 +21,18 @@ public final class IncenseController extends BlockEntityController {
     private final KaleidoscopeTavernPlugin plugin;
     private final IncenseParticles particles;
     private final Particle large;
+    private final Object largeData;
     private final double offset,range;
     private final AtomicBoolean querying=new AtomicBoolean(),reported=new AtomicBoolean();
     private volatile boolean loaded,open;
     private volatile long revision;
     private long previous=Long.MIN_VALUE;
-    public IncenseController(BlockEntity entity,KaleidoscopeTavernPlugin plugin,IncenseParticles particles,Particle large,double offset,double range){super(entity);this.plugin=plugin;this.particles=particles;this.large=large;this.offset=offset;this.range=range;}
+    public IncenseController(BlockEntity entity,KaleidoscopeTavernPlugin plugin,IncenseParticles particles,Particle large,Object largeData,double offset,double range){super(entity);this.plugin=plugin;this.particles=particles;this.large=large;this.largeData=largeData;this.offset=offset;this.range=range;}
     public static void validate(){Objects.requireNonNull(Native.UNDEAD);}
     private World world(){return (World)blockEntity.world.world().platformWorld();}
     private boolean owned(){return loaded&&particles.active()&&blockEntity.world!=null&&blockEntity.isValid()&&!CraftEngine.instance().isReloading()&&Bukkit.isOwnedByCurrentRegion(world(),blockEntity.pos.x()>>4,blockEntity.pos.z()>>4)&&blockEntity.world.getBlockEntityAtIfLoaded(blockEntity.pos,false)==blockEntity;}
     private boolean live(long version,long generation,long activation){return loaded&&open&&revision==version&&particles.active()&&plugin.contentGeneration()==generation&&plugin.activation()==activation&&!CraftEngine.instance().isReloading();}
-    private void publish(ImmutableBlockState state){open=state.get(state.<Boolean>getProperty("open"));revision++;if(loaded&&blockEntity.world!=null)particles.update(blockEntity.world.world().uuid(),blockEntity.pos,this,open,large,offset,range);}
+    private void publish(ImmutableBlockState state){open=state.get(state.<Boolean>getProperty("open"));revision++;if(loaded&&blockEntity.world!=null)particles.update(blockEntity.world.world().uuid(),blockEntity.pos,this,open,large,largeData,offset,range);}
     @Override public void onLoad(){loaded=true;publish(blockEntity.blockState);}
     @Override public void preBlockStateChange(ImmutableBlockState state){publish(state);}
     @Override public void onUnload(){loaded=false;revision++;if(blockEntity.world!=null)particles.remove(blockEntity.world.world().uuid(),blockEntity.pos,this);}

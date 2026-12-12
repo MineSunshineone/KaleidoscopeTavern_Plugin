@@ -22,20 +22,42 @@ import org.bukkit.event.block.BlockRedstoneEvent;
 import java.util.Locale;
 
 public final class IncenseBehavior extends BukkitBlockBehavior implements EntityBlock {
+    private static final Particle FIREFLY_OR_GLOW = resolveOptionalParticle("FIREFLY", Particle.GLOW);
     private final KaleidoscopeTavernPlugin plugin;
     private final Property<Boolean> open,powered;
     private final Particle large;
+    private final Object largeData;
     private final double offset,range;
     public IncenseBehavior(BlockDefinition definition,KaleidoscopeTavernPlugin plugin,ConfigSection config){
         super(definition);this.plugin=plugin;open=definition.defaultState().getProperty("open");powered=definition.defaultState().getProperty("powered");
-        String particle=config.getString("native_large_particle","");large=particle.isEmpty()?null:Particle.valueOf(particle.toUpperCase(Locale.ROOT));
+        String particle=config.getString("native_large_particle","");
+        if(!particle.isEmpty()){
+            large=resolveOptionalParticle(particle.toUpperCase(Locale.ROOT),Particle.END_ROD);
+            largeData=null;
+        }else{
+            String path=definition.id().value();
+            switch(path){
+                case "sakura_incense"->{large=Particle.CHERRY_LEAVES;largeData=null;}
+                case "spore_incense"->{large=Particle.SPORE_BLOSSOM_AIR;largeData=null;}
+                case "pine_incense"->{large=Particle.DUST;largeData=new Particle.DustOptions(Color.fromRGB(0x2E7D32),1.1f);}
+                case "ginkgo_incense"->{large=Particle.DUST;largeData=new Particle.DustOptions(Color.fromRGB(0xF5C542),1.15f);}
+                case "catnip_incense"->{large=Particle.HAPPY_VILLAGER;largeData=null;}
+                case "snow_incense"->{large=Particle.SNOWFLAKE;largeData=null;}
+                case "butterfly_incense"->{large=Particle.DUST;largeData=new Particle.DustOptions(Color.fromRGB(0xC084FC),1.15f);}
+                case "firefly_incense"->{large=FIREFLY_OR_GLOW;largeData=null;}
+                default->{large=Particle.END_ROD;largeData=null;}
+            }
+        }
         offset=config.getDouble("large_y_offset",-2);range=config.getDouble("large_y_range",16);
         if(!Double.isFinite(offset)||!Double.isFinite(range)||Math.abs(offset)>64||range<=0||range>64)throw new IllegalArgumentException("Invalid incense particle bounds");
-        if(large!=null&&large.getDataType()!=Void.class)throw new IllegalArgumentException("Incense needs a simple native particle provider");
+        if(large!=null&&largeData==null&&large.getDataType()!=Void.class)throw new IllegalArgumentException("Incense needs a simple native particle provider");
+    }
+    private static Particle resolveOptionalParticle(String name,Particle fallback){
+        try{return Particle.valueOf(name);}catch(IllegalArgumentException absent){return fallback;}
     }
     private boolean active(){return plugin.isEnabled()&&!CraftEngine.instance().isReloading();}
     @Override public void initControllerId(int id){ }
-    @Override public BlockEntityController createBlockEntityController(BlockEntity entity){return new IncenseController(entity,plugin,plugin.incenseParticles(),large,offset,range);}
+    @Override public BlockEntityController createBlockEntityController(BlockEntity entity){return new IncenseController(entity,plugin,plugin.incenseParticles(),large,largeData,offset,range);}
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){
         if(!active())return null;boolean signal=SignalGetterProxy.INSTANCE.hasNeighborSignal(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(context.getClickedPos()));
         return state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection().opposite()).with(open,signal).with(powered,signal);

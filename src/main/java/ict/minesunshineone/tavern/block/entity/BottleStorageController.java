@@ -123,7 +123,7 @@ public final class BottleStorageController extends BlockEntityController {
             String emittedId=Items.id(emitted);
             if(emittedId.equals("kaleidoscope_tavern:molotov"))launched=plugin.molotovs()!=null&&plugin.molotovs().launchFromBlock(spawn,emitted,movement,unchanged);
             else if(plugin.cabinetItems().bottle(emitted)&&plugin.effectProfiles().contains(emittedId))launched=DrinkSplash.launch(plugin,spawn,emitted,DrinkData.quality(emitted),movement,unchanged);
-            if(launched&&!emittedId.equals("kaleidoscope_tavern:molotov"))origin.getWorld().playSound(origin,"kaleidoscope_tavern:block.holder.pop",.9f,1);
+            if(launched&&!emittedId.equals("kaleidoscope_tavern:molotov"))origin.getWorld().playSound(origin,plugin.bottlePopSound(profile),.9f,1);
         } finally {
             reserved=ItemStack.empty();reservedSlot=-1;
             if(!launched) {
@@ -151,11 +151,11 @@ public final class BottleStorageController extends BlockEntityController {
     @Override public void onLoad(){contents.display.activate();dirty=true;if(kind==BottleStorageKind.CIRCULAR){particleWorld=world().getUID();particles();}tick();}
     @Override public void onUnload(){contents.display.deactivate();if(particleWorld!=null){plugin.circularRackParticles().update(particleWorld,blockEntity.pos,this,false);particleWorld=null;}Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;}
     @Override public void onRemove(){if(destroyed)return;destroyed=true;onUnload();ItemStack[] drops=Arrays.stream(items).map(BottleStorageController::copy).toArray(ItemStack[]::new);Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
-    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Base64.getEncoder().encodeToString(item.serializeAsBytes()));}tag.put(kind.dataKey,data);}
+    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<size;slot++){var item=slot==reservedSlot&&!reserved.isEmpty()?reserved:items[slot];if(!item.isEmpty())data.putString("slot"+slot,Items.encodeBytes(item));}tag.put(kind.dataKey,data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace bottle inventory during an item transfer");
         var data=tag.getCompound(kind.dataKey);if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bottle storage data version");var restored=new ItemStack[size];
-        for(int slot=0;slot<size;slot++){String value=data.getString("slot"+slot,"");if(value.length()>3_000_000)throw new IllegalArgumentException("Oversized stored bottle");restored[slot]=value.isEmpty()?ItemStack.empty():copy(ItemStack.deserializeBytes(Base64.getDecoder().decode(value)));}
+        for(int slot=0;slot<size;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(Items.decodeBytes(value));}
         System.arraycopy(restored,0,items,0,size);for(int slot=0;slot<size;slot++)epochs[slot]++;Arrays.fill(removed,null);Arrays.fill(admitted,null);transientDirty=false;dirty=true;particles();
     }
     private final class Container implements BukkitContainer,WorldlyContainer,InventoryHolder {

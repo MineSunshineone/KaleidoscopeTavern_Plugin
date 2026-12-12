@@ -93,7 +93,8 @@ public final class DrinkController extends WorkstationController {
         var world=blockEntity.world;var original=blockEntity.blockState;boolean previous=suppressDrops,removed=false;suppressDrops=true;
         try{
             boolean wet=original.get(original.<Boolean>getProperty("waterlogged"),false);
-            var remainder=org.bukkit.Bukkit.createBlockData(wet?org.bukkit.Material.WATER:org.bukkit.Material.AIR);
+            boolean keepWater=plugin instanceof ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin tavern?tavern.retainDrinkWater(itemId,wet,manualPickup):wet;
+            var remainder=org.bukkit.Bukkit.createBlockData(keepWater?org.bukkit.Material.WATER:org.bukkit.Material.AIR);
             removed=LevelWriterProxy.INSTANCE.setBlock(world.world().minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos),BlockStateUtils.blockDataToBlockState(remainder),UpdateFlags.UPDATE_ALL);return removed;
         }
         catch(RuntimeException failure){

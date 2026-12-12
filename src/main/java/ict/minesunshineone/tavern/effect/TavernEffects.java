@@ -18,6 +18,7 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     private static final Set<String> IDS = Set.of(TIPSY, PREFIX + "high_heels", PREFIX + "grass_stealth",
             PREFIX + "vision", PREFIX + "bloody_mary", PREFIX + "ardent_heat", PREFIX + "long_reach", PREFIX + "tomb_raider",
             PREFIX + "xp_drain", PREFIX + "upside_down", PREFIX + "zenith", PREFIX + "shriek_attack");
+    private static final Set<String> INSTANT_IDS = Set.of(PREFIX + "upside_down", PREFIX + "zenith", PREFIX + "shriek_attack");
     private static final Set<String> FULL_IDS=IDS.stream().filter(id->!id.equals(GrassStealth.EFFECT)&&!id.equals(TIPSY)).collect(java.util.stream.Collectors.toUnmodifiableSet());
     private final TrackedLivingEffect tipsyProjection;
     private final ExperienceDrain experience;
@@ -58,6 +59,12 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
     public boolean grassHidesModel(LivingEntity actor){return actor instanceof Player&&grass.hidden(actor,actor.getWorld());}
     @Override public void start() {tipsyProjection.start();grass.start();super.start();}
     int effectLevel(LivingEntity entity,String id) { return amplifier(entity,id); }
+    public static void addTooltipBonuses(String id,int amplifier,List<net.kaleidoscope.lib.effect.EffectTooltipText.Bonus> bonuses){
+        switch(id){
+            case PREFIX+"high_heels"->bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.step_height",HIGH_HEELS_HEIGHT*(amplifier+1),0));
+            case PREFIX+"long_reach"->{double amount=LONG_REACH_DISTANCE*(amplifier+1);bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.block_interaction_range",amount,0));bonuses.add(new net.kaleidoscope.lib.effect.EffectTooltipText.Bonus("attribute.name.entity_interaction_range",amount,0));}
+        }
+    }
     void endArdentHeat(Player player){remove(player,ArdentHeat.EFFECT);}
     @Override protected int effectColor(String id){return color(id);}
     public static int color(String id) {
@@ -72,7 +79,7 @@ public final class TavernEffects extends LivingEffects implements AutoCloseable 
         };
     }
     protected Set<String> supported() { return IDS; }
-    public boolean instant(String id) { return Set.of(PREFIX + "upside_down", PREFIX + "zenith", PREFIX + "shriek_attack").contains(id); }
+    public boolean instant(String id) { return INSTANT_IDS.contains(id); }
     protected void departed(LivingEntity player) { tipsyProjection.departed(player); waves.departed(player);grass.departed(player); vision.departed(player);experience.departed(player); }
     @EventHandler public void effectWorld(PlayerChangedWorldEvent event){experience.departed(event.getPlayer());vision.departed(event.getPlayer());grass.changedWorld(event.getPlayer());}
 

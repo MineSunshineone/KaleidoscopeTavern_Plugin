@@ -75,19 +75,7 @@ recipes:
       - WWW
     ingredients:
       N: minecraft:gold_nugget
-      W:
-        - minecraft:acacia_planks
-        - minecraft:bamboo_planks
-        - minecraft:birch_planks
-        - minecraft:cherry_planks
-        - minecraft:crimson_planks
-        - minecraft:dark_oak_planks
-        - minecraft:jungle_planks
-        - minecraft:mangrove_planks
-        - minecraft:oak_planks
-        - minecraft:pale_oak_planks
-        - minecraft:spruce_planks
-        - minecraft:warped_planks
+      W: '#minecraft:planks'
     result:
       id: kaleidoscope_tavern:bar_counter
       count: 1
@@ -100,19 +88,7 @@ recipes:
       - S
     ingredients:
       I: minecraft:ink_sac
-      S:
-        - minecraft:acacia_slab
-        - minecraft:bamboo_slab
-        - minecraft:birch_slab
-        - minecraft:cherry_slab
-        - minecraft:crimson_slab
-        - minecraft:dark_oak_slab
-        - minecraft:jungle_slab
-        - minecraft:mangrove_slab
-        - minecraft:oak_slab
-        - minecraft:pale_oak_slab
-        - minecraft:spruce_slab
-        - minecraft:warped_slab
+      S: '#minecraft:wooden_slabs'
     result:
       id: kaleidoscope_tavern:base_sandwich_board
       count: 1
@@ -126,7 +102,9 @@ recipes:
       - B
     ingredients:
       B: minecraft:bell
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
     result:
       id: kaleidoscope_tavern:bell_pendant_lamp
       count: 8
@@ -139,7 +117,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:black_wool
     result:
@@ -168,7 +148,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:blue_wool
     result:
@@ -184,7 +166,9 @@ recipes:
       - B
     ingredients:
       B: minecraft:soul_lantern
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
     result:
       id: kaleidoscope_tavern:blue_pendant_lamp
       count: 4
@@ -211,7 +195,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:brown_wool
     result:
@@ -271,19 +257,7 @@ recipes:
       - GGG
     ingredients:
       G: kaleidoscope_tavern:grapevine
-      T:
-        - minecraft:acacia_trapdoor
-        - minecraft:bamboo_trapdoor
-        - minecraft:birch_trapdoor
-        - minecraft:cherry_trapdoor
-        - minecraft:crimson_trapdoor
-        - minecraft:dark_oak_trapdoor
-        - minecraft:jungle_trapdoor
-        - minecraft:mangrove_trapdoor
-        - minecraft:oak_trapdoor
-        - minecraft:pale_oak_trapdoor
-        - minecraft:spruce_trapdoor
-        - minecraft:warped_trapdoor
+      T: '#minecraft:wooden_trapdoors'
     result:
       id: kaleidoscope_tavern:cellar_cabinet
       count: 1
@@ -297,19 +271,7 @@ recipes:
       - III
     ingredients:
       I: minecraft:ink_sac
-      S:
-        - minecraft:acacia_sign
-        - minecraft:bamboo_sign
-        - minecraft:birch_sign
-        - minecraft:cherry_sign
-        - minecraft:crimson_sign
-        - minecraft:dark_oak_sign
-        - minecraft:jungle_sign
-        - minecraft:mangrove_sign
-        - minecraft:oak_sign
-        - minecraft:pale_oak_sign
-        - minecraft:spruce_sign
-        - minecraft:warped_sign
+      S: '#minecraft:signs'
     result:
       id: kaleidoscope_tavern:chalkboard
       count: 1
@@ -356,7 +318,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:cyan_wool
     result:
@@ -466,7 +430,9 @@ recipes:
       - CCC
       - NNN
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       N: minecraft:iron_nugget
     result:
       id: kaleidoscope_tavern:glassware_holder
@@ -504,7 +470,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:gray_wool
     result:
@@ -543,7 +511,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:green_wool
     result:
@@ -572,7 +542,9 @@ recipes:
       - ' C '
       - I I
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       I: minecraft:iron_ingot
     result:
       id: kaleidoscope_tavern:holder
@@ -586,7 +558,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:light_blue_wool
     result:
@@ -615,7 +589,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:light_gray_wool
     result:
@@ -644,7 +620,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:lime_wool
     result:
@@ -673,7 +651,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:magenta_wool
     result:
@@ -739,7 +719,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:orange_wool
     result:
@@ -813,7 +795,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:pink_wool
     result:
@@ -891,7 +875,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:purple_wool
     result:
@@ -920,7 +906,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:red_wool
     result:
@@ -1040,7 +1028,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:black_dye
       L: minecraft:lantern
     result:
@@ -1055,7 +1045,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:blue_dye
       L: minecraft:lantern
     result:
@@ -1070,7 +1062,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:brown_dye
       L: minecraft:lantern
     result:
@@ -1084,7 +1078,9 @@ recipes:
       - CCC
       - LLL
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:lantern
     result:
       id: kaleidoscope_tavern:string_lights_colorless
@@ -1098,7 +1094,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:cyan_dye
       L: minecraft:lantern
     result:
@@ -1113,7 +1111,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:gray_dye
       L: minecraft:lantern
     result:
@@ -1128,7 +1128,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:green_dye
       L: minecraft:lantern
     result:
@@ -1143,7 +1145,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:light_blue_dye
       L: minecraft:lantern
     result:
@@ -1158,7 +1162,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:light_gray_dye
       L: minecraft:lantern
     result:
@@ -1173,7 +1179,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:lime_dye
       L: minecraft:lantern
     result:
@@ -1188,7 +1196,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:magenta_dye
       L: minecraft:lantern
     result:
@@ -1203,7 +1213,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:orange_dye
       L: minecraft:lantern
     result:
@@ -1218,7 +1230,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:pink_dye
       L: minecraft:lantern
     result:
@@ -1233,7 +1247,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:purple_dye
       L: minecraft:lantern
     result:
@@ -1248,7 +1264,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:red_dye
       L: minecraft:lantern
     result:
@@ -1263,7 +1281,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:white_dye
       L: minecraft:lantern
     result:
@@ -1278,7 +1298,9 @@ recipes:
       - LLL
       - DDD
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       D: minecraft:yellow_dye
       L: minecraft:lantern
     result:
@@ -1313,33 +1335,9 @@ recipes:
       - ' F '
       - ' I '
     ingredients:
-      F:
-        - minecraft:acacia_fence
-        - minecraft:bamboo_fence
-        - minecraft:birch_fence
-        - minecraft:cherry_fence
-        - minecraft:crimson_fence
-        - minecraft:dark_oak_fence
-        - minecraft:jungle_fence
-        - minecraft:mangrove_fence
-        - minecraft:oak_fence
-        - minecraft:pale_oak_fence
-        - minecraft:spruce_fence
-        - minecraft:warped_fence
+      F: '#minecraft:wooden_fences'
       I: minecraft:iron_ingot
-      W:
-        - minecraft:acacia_planks
-        - minecraft:bamboo_planks
-        - minecraft:birch_planks
-        - minecraft:cherry_planks
-        - minecraft:crimson_planks
-        - minecraft:dark_oak_planks
-        - minecraft:jungle_planks
-        - minecraft:mangrove_planks
-        - minecraft:oak_planks
-        - minecraft:pale_oak_planks
-        - minecraft:spruce_planks
-        - minecraft:warped_planks
+      W: '#minecraft:planks'
     result:
       id: kaleidoscope_tavern:table
       count: 1
@@ -1375,7 +1373,9 @@ recipes:
       - 'CI '
       - C I
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       I: minecraft:iron_ingot
     result:
       id: kaleidoscope_tavern:tilted_rack
@@ -1472,7 +1472,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:white_wool
     result:
@@ -1511,7 +1513,9 @@ recipes:
       - C
       - L
     ingredients:
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
       L: minecraft:iron_ingot
       W: minecraft:yellow_wool
     result:
@@ -1527,7 +1531,9 @@ recipes:
       - B
     ingredients:
       B: minecraft:lantern
-      C: minecraft:iron_chain
+      C:
+        $$>=1.21.9: minecraft:iron_chain
+        $$<1.21.9: minecraft:chain
     result:
       id: kaleidoscope_tavern:yellow_pendant_lamp
       count: 4

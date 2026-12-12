@@ -19,7 +19,7 @@ import org.bukkit.event.Listener;
 
 /** Reuses rack display-tick sampling with lock-free Long2ObjectOpenHashMap snapshots (zero Long boxing). */
 public final class IncenseParticles implements Listener, AutoCloseable {
-    private record Entry(BlockPos pos, Object owner, Particle particle, double offset, double range) { }
+    private record Entry(BlockPos pos, Object owner, Particle particle, Object data, double offset, double range) { }
 
     private static final class WorldState {
         final Long2ObjectOpenHashMap<Map<BlockPos, Entry>> mutable = new Long2ObjectOpenHashMap<>();
@@ -41,11 +41,11 @@ public final class IncenseParticles implements Listener, AutoCloseable {
 
     private static long chunk(int x, int z) { return (x & 0xffffffffL) | ((long) z << 32); }
 
-    public void remove(UUID world, BlockPos pos, Object owner) { update(world, pos, owner, false, null, 0, 0); }
+    public void remove(UUID world, BlockPos pos, Object owner) { update(world, pos, owner, false, null, null, 0, 0); }
 
-    public void update(UUID world, BlockPos pos, Object owner, boolean open, Particle particle, double offset, double range) {
+    public void update(UUID world, BlockPos pos, Object owner, boolean open, Particle particle, Object data, double offset, double range) {
         if (this.closed) return;
-        boolean show = open && particle != null;
+        boolean show = open;
         WorldState state = show
                 ? this.worlds.computeIfAbsent(world, ignored -> new WorldState())
                 : this.worlds.get(world);
@@ -61,7 +61,7 @@ public final class IncenseParticles implements Listener, AutoCloseable {
                     positions = new HashMap<>(2);
                     state.mutable.put(key, positions);
                 }
-                if (positions.put(pos, new Entry(pos, owner, particle, offset, range)) == null) {
+                if (positions.put(pos, new Entry(pos, owner, particle, data, offset, range)) == null) {
                     delta = 1;
                 }
                 changed = true;
@@ -106,18 +106,41 @@ public final class IncenseParticles implements Listener, AutoCloseable {
                 if (entries == null) continue;
                 for (Entry entry : entries) {
                     BlockPos pos = entry.pos;
-                    int sampled = DisplayTickSampling.sample(pos.x() - x, pos.y() - y, pos.z() - z, random);
+                    int dx = pos.x() - x, dy = pos.y() - y, dz = pos.z() - z;
+                    if (dx * dx + dy * dy + dz * dz <= 24 * 24 && random.nextInt(3) == 0) {
+                        double bx = pos.x() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
+                        double by = pos.y() + 0.45 + random.nextDouble() * 0.15;
+                        double bz = pos.z() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
+                        player.spawnParticle(Particle.SMOKE, bx, by, bz, 0, 0, 0.03, 0, 1.0);
+                        if (entry.particle != null) {
+                            spawn(player, entry.particle, entry.data,
+                                    pos.x() + 0.5 + (random.nextDouble() - 0.5) * 1.2,
+                                    pos.y() + 0.55 + random.nextDouble() * 0.8,
+                                    pos.z() + 0.5 + (random.nextDouble() - 0.5) * 1.2);
+                        }
+                    }
+                    if (entry.particle == null) {
+                        continue;
+                    }
+                    int sampled = DisplayTickSampling.sample(dx, dy, dz, random);
                     for (int index = 0; index < sampled && !this.closed; index++) {
                         for (int particle = 0; particle < 5; particle++) {
-                            player.spawnParticle(entry.particle,
+                            spawn(player, entry.particle, entry.data,
                                     pos.x() + .5 + (random.nextDouble() - .5) * 32,
                                     pos.y() + .5 + entry.offset + random.nextDouble() * entry.range,
-                                    pos.z() + .5 + (random.nextDouble() - .5) * 32,
-                                    1, 0, 0, 0, 0);
+                                    pos.z() + .5 + (random.nextDouble() - .5) * 32);
                         }
                     }
                 }
             }
+        }
+    }
+
+    private static void spawn(Player player, Particle particle, Object data, double x, double y, double z) {
+        if (data != null) {
+            player.spawnParticle(particle, x, y, z, 1, 0, 0, 0, 0, data);
+        } else {
+            player.spawnParticle(particle, x, y, z, 1, 0, 0, 0, 0);
         }
     }
 

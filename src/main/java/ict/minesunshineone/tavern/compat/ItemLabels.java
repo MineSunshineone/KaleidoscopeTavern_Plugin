@@ -3,6 +3,7 @@ package ict.minesunshineone.tavern.compat;
 import ict.minesunshineone.tavern.plugin.KaleidoscopeTavernPlugin;
 import ict.minesunshineone.tavern.recipe.StringLightRules;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -31,15 +32,15 @@ public final class ItemLabels implements Listener {
     private boolean active(){return plugin.isEnabled()&&plugin.activation()==activation;}
     private static boolean owned(String id){return id.startsWith("kaleidoscope_tavern:")||id.startsWith("show:kaleidoscope_tavern/");}
     private static boolean juice(String id){return id.startsWith("kaleidoscope_tavern:")&&JUICE.contains(id.substring(id.indexOf(':')+1));}
-    private static boolean candidate(ItemStack item){return item!=null&&!item.isEmpty()&&(item.getType()==Material.PAPER||item.getType()==Material.APPLE);}
+    private static boolean candidate(ItemStack item){return item!=null&&!item.isEmpty()&&item.getType()==Material.PAPER;}
     static ItemStack prepare(ItemStack original){
         if(!candidate(original))return null;
         var definition=CraftEngineItems.byItemStack(original);if(definition==null||!owned(definition.id().asString()))return null;
-        if(original.getType()!=Material.PAPER)return null;
         var template=TEMPLATES.computeIfAbsent(definition,unused->definition.buildBukkitItem());
+        var templateMeta=template.getItemMeta();
         ItemStack result=original.clone();var meta=result.getItemMeta();boolean changed=false;
-        if(!meta.hasItemName()&&!meta.hasDisplayName()&&template.getItemMeta().hasItemName()){meta.itemName(template.getItemMeta().itemName());changed=true;}
-        if(juice(definition.id().asString())&&!meta.hasLore()&&template.getItemMeta().hasLore()){meta.lore(template.getItemMeta().lore());changed=true;}
+        if(!meta.hasItemName()&&!meta.hasDisplayName()&&templateMeta.hasItemName()){meta.itemName(templateMeta.itemName());changed=true;}
+        if(juice(definition.id().asString())&&!meta.hasLore()&&templateMeta.hasLore()){meta.lore(templateMeta.lore());changed=true;}
         if(changed)result.setItemMeta(meta);
         if(StringLightRules.light(definition.id().asString())&&!TavernDataComponents.hasEquippable(original)){
             if(TavernDataComponents.copyExactComponent(template,result,DataComponentKeys.EQUIPPABLE))changed=true;
@@ -72,12 +73,12 @@ public final class ItemLabels implements Listener {
     }
     private void scan(Player player){if(!active()||!Bukkit.isOwnedByCurrentRegion(player))return;for(int i=0;i<player.getInventory().getSize();i++)slot(player,i);}
     public static void clearTemplates(){TEMPLATES.clear();}
-    public void start(){TEMPLATES.clear();Bukkit.getPluginManager().registerEvents(this,plugin);for(Player player:Bukkit.getOnlinePlayers())player.getScheduler().run(plugin,task->scan(player),null);}
-    @EventHandler public void join(PlayerJoinEvent event){event.getPlayer().getScheduler().run(plugin,task->scan(event.getPlayer()),null);}
-    @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){TEMPLATES.clear();for(Player player:Bukkit.getOnlinePlayers())player.getScheduler().run(plugin,task->scan(player),null);}
+    public void start(){TEMPLATES.clear();Bukkit.getPluginManager().registerEvents(this,plugin);for(Player player:Bukkit.getOnlinePlayers())SafeScheduler.runEntity(plugin,player,()->scan(player));}
+    @EventHandler public void join(PlayerJoinEvent event){SafeScheduler.runEntity(plugin,event.getPlayer(),()->scan(event.getPlayer()));}
+    @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){TEMPLATES.clear();for(Player player:Bukkit.getOnlinePlayers())SafeScheduler.runEntity(plugin,player,()->scan(player));}
     @EventHandler(priority=EventPriority.MONITOR) public void changed(PlayerInventorySlotChangeEvent event){
         if(!active())return;var item=event.getNewItemStack();if(!candidate(item))return;var definition=CraftEngineItems.byItemStack(item);if(definition==null||!owned(definition.id().asString()))return;
-        int slot=event.getSlot();event.getPlayer().getScheduler().run(plugin,task->slot(event.getPlayer(),slot),null);
+        int slot=event.getSlot();SafeScheduler.runEntity(plugin,event.getPlayer(),()->slot(event.getPlayer(),slot));
     }
     public static int migrate(Path pack,InputStream source)throws IOException{
         if(source==null)throw new IOException("Missing item label templates");Path root=pack.toRealPath();int count=0;var cocktailTemplates=new HashMap<String,byte[]>();var legacyCocktailItems=legacyCocktailItems(root);
