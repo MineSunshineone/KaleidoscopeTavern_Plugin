@@ -11,7 +11,7 @@ repositories {
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
 def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('1.0.0').get()
-def includeResourcePack = providers.gradleProperty('includeResourcePack').map { it.toBoolean() }.orElse(false).get()
+def includeResourcePack = providers.gradleProperty('includeResourcePack').map { it.toBoolean() }.orElse(true).get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 
@@ -76,6 +76,7 @@ tasks.named('compileCompatJava') {
 }
 
 def bundleCraftEnginePack = tasks.register('bundleCraftEnginePack', Zip) {
+    inputs.property('includeResourcePack', includeResourcePack)
     from(layout.projectDirectory.dir('pack')) {
         if (!includeResourcePack) {
             exclude 'resourcepack/**'
