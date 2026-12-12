@@ -206,7 +206,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 0
         facing=north,tilt=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -218,7 +220,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 0
         facing=north,tilt=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -230,7 +234,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 90
         facing=east,tilt=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -242,7 +248,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 90
         facing=east,tilt=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -254,7 +262,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 180
         facing=south,tilt=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -266,7 +276,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 180
         facing=south,tilt=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -278,7 +290,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/flat
             yaw: 270
         facing=west,tilt=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/flat
@@ -290,7 +304,9 @@ blocks:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
             yaw: 270
         facing=west,tilt=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/pressing_tub/tilted
@@ -400,7 +416,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 0
         facing=north,open=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
@@ -410,7 +428,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 0
         facing=north,open=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
@@ -420,7 +440,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 90
         facing=east,open=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
@@ -430,7 +452,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 90
         facing=east,open=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
@@ -440,7 +464,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 180
         facing=south,open=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
@@ -450,7 +476,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 180
         facing=south,open=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open
@@ -460,7 +488,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/close
           y: 270
         facing=west,open=false,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/close
@@ -470,7 +500,9 @@ blocks:
           model: kaleidoscope_tavern:block/brew/tap/open
           y: 270
         facing=west,open=true,waterlogged=true:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_tavern/tap/open

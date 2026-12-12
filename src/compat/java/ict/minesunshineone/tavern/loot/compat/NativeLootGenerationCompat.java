@@ -10,15 +10,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
-import net.kaleidoscope.lib.hook.BridgeBytecode;
-import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.loading.ClassLoadingStrategy;
-import net.momirealms.craftengine.libraries.bytebuddy.pool.TypePool;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -40,7 +36,7 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
     public AutoCloseable install(ClassLoader pluginLoader, BiFunction<String, Object[], Object> handler) {
         Field callback;
         try {
-            Class<?> bridge = inject(pluginLoader, net.minecraft.world.level.storage.loot.LootTable.class.getClassLoader());
+            Class<?> bridge = inject(net.minecraft.world.level.storage.loot.LootTable.class.getClassLoader());
             callback = bridge.getField("handler");
             if (Class.forName(BRIDGE, false, net.momirealms.craftengine.core.loot.LootTable.class.getClassLoader()) != bridge) {
                 throw new IllegalStateException("Native and CE loot must share one server-loader bridge");
@@ -51,35 +47,15 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot bind the native loot bridge", error);
         }
-        Instrumentation instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Set<String> transformed = ConcurrentHashMap.newKeySet();
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        transformed.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(TARGET, CE_TARGET))
-                .transform((builder, type, loader, module, domain) -> visitor(builder))
-                .installOn(instrumentation);
-        if (failure.get() != null || !transformed.containsAll(Set.of(TARGET, CE_TARGET))) {
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native/CE loot hook incomplete: " + transformed, failure.get());
-        }
+        NativeHookInstaller.InstalledHook hook = NativeHookInstaller.retransform(
+                "Tavern native/CE loot",
+                namedOneOf(TARGET, CE_TARGET),
+                2,
+                (builder, type, loader, module, domain) -> visitor(builder));
         try {
             callback.set(null, handler);
         } catch (ReflectiveOperationException error) {
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+            hook.close();
             throw new IllegalStateException(error);
         }
         return () -> {
@@ -87,25 +63,14 @@ public final class NativeLootGenerationCompat implements LootCompatBridge {
                 callback.set(null, null);
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException(error);
-            }
-            if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Could not restore LootTable");
+            } finally {
+                hook.close();
             }
         };
     }
 
-    private static Class<?> inject(ClassLoader pluginLoader, ClassLoader serverLoader) throws ReflectiveOperationException {
-        Class<?> bridge;
-        try {
-            bridge = Class.forName(BRIDGE, false, serverLoader);
-        } catch (ClassNotFoundException absent) {
-            var locator = BridgeBytecode.locator(pluginLoader);
-            bridge = new ByteBuddy()
-                    .redefine(TypePool.Default.of(locator).describe(BRIDGE).resolve(), locator)
-                    .make()
-                    .load(serverLoader, ClassLoadingStrategy.Default.INJECTION)
-                    .getLoaded();
-        }
+    private static Class<?> inject(ClassLoader serverLoader) throws ReflectiveOperationException {
+        Class<?> bridge = NativeHookInstaller.injectClass(serverLoader, LootGenerationBridge.class);
         bridge.getMethod("begin", Object.class, Object.class, Consumer.class);
         bridge.getMethod("end", Object[].class, Throwable.class);
         return bridge;

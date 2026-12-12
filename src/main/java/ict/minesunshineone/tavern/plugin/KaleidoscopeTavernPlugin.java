@@ -52,8 +52,8 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     private ict.minesunshineone.tavern.block.dispenser.BottleDispenser bottleDispenser;
     private PressingTubDispenser pressingTubDispenser;
     private ict.minesunshineone.tavern.item.ShakerOverlay shakerOverlay;
-    private ict.minesunshineone.tavern.item.DrinkReturns drinkReturns;
-    public ict.minesunshineone.tavern.item.DrinkReturns drinkReturns(){return drinkReturns;}
+    private net.kaleidoscope.lib.util.DeferredItemReturns drinkReturns;
+    public net.kaleidoscope.lib.util.DeferredItemReturns drinkReturns(){return drinkReturns;}
     private net.kaleidoscope.lib.util.DeferredItemReturns foodReturns;
     public net.kaleidoscope.lib.util.DeferredItemReturns foodReturns(){return foodReturns;}
     private ict.minesunshineone.tavern.item.NpcDrinkConsumption npcDrinks;
@@ -81,6 +81,9 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
     public BarrelRecipes barrelRecipes() { return barrelRecipes; }
     public BarrelFluids barrelFluids() { return barrelFluids; }
     public TavernEffects effects() { return effects; }
+    public boolean tryBarrelUse(org.bukkit.entity.Player player, BarrelController controller, org.bukkit.Location at) { return false; }
+    public String bottlePopSound(Key profile) { return "kaleidoscope_tavern:block.holder.pop"; }
+    public boolean retainDrinkWater(String itemId, boolean waterlogged, boolean manualPickup) { return waterlogged; }
     public String namespace() { return "kaleidoscope_tavern"; }
     public String commandName() { return "kt"; }
     private ict.minesunshineone.tavern.compat.SourceDrinkEffectProfiles sourceDrinkEffects;
@@ -232,7 +235,7 @@ public final class KaleidoscopeTavernPlugin extends AddonPlugin {
         registerManagedParser(tapSources);
         drinkTooltips=new DrinkTooltips(this);
         shakerListener = new ShakerListener(this);
-        drinkReturns = new ict.minesunshineone.tavern.item.DrinkReturns(this);
+        drinkReturns = new net.kaleidoscope.lib.util.DeferredItemReturns(this,getDataFolder().toPath().resolve("pending-glassware-v1.tsv"));
         foodReturns = new net.kaleidoscope.lib.util.DeferredItemReturns(this,getDataFolder().toPath().resolve("pending-food-containers-v1.tsv"));
         getServer().getPluginManager().registerEvents(shakerListener, this);
         shakerOverlay=new ict.minesunshineone.tavern.item.ShakerOverlay(this);shakerOverlay.start();

@@ -5147,7 +5147,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -5357,7 +5359,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -5567,7 +5571,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -5777,7 +5783,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -5987,7 +5995,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -6197,7 +6207,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -6407,7 +6419,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -6617,7 +6631,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -6827,7 +6843,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -7037,7 +7055,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -7247,7 +7267,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -7457,7 +7479,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -7667,7 +7691,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -7877,7 +7903,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -8087,7 +8115,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:
@@ -8297,7 +8327,9 @@ blocks:
           state: minecraft:barrier
           transparent: true
         wet:
-          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          state:
+            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
+            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
           transparent: true
       variants:
         connection=left,facing=east,waterlogged=false:

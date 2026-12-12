@@ -1,7 +1,7 @@
 package ict.minesunshineone.tavern.effect;
 
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
+import java.util.Objects;
+import net.kaleidoscope.lib.compat.RegistryCompat;
 import org.bukkit.attribute.Attribute;
 
 /**
@@ -15,14 +15,8 @@ public final class TavernAttributes {
     private TavernAttributes() { }
 
     private static Attribute resolve(String modernKey, String legacyKey) {
-        Attribute modern = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(modernKey));
-        if (modern != null) {
-            return modern;
-        }
-        Attribute legacy = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(legacyKey));
-        if (legacy != null) {
-            return legacy;
-        }
-        throw new IllegalStateException("Cannot resolve Bukkit attribute: " + modernKey + " / " + legacyKey);
+        return Objects.requireNonNull(
+                RegistryCompat.attribute(modernKey, legacyKey),
+                "Cannot resolve Bukkit attribute: " + modernKey + " / " + legacyKey);
     }
 }

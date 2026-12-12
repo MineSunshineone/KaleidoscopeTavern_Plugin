@@ -1,6 +1,8 @@
 items:
   show:kaleidoscope_tavern/shaker/body:
     material: minecraft:paper
+    legacy_model:
+      path: kaleidoscope_tavern:item/ported/shaker/root_0
     model:
       type: composite
       models:
@@ -46,6 +48,8 @@ items:
       item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
   show:kaleidoscope_tavern/shaker/lid:
     material: minecraft:paper
+    legacy_model:
+      path: kaleidoscope_tavern:item/ported/shaker/bone2_0
     model:
       type: composite
       models:

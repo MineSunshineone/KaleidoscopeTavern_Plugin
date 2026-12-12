@@ -110,7 +110,7 @@ public final class BarCabinetController extends BlockEntityController {
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data=new CompoundTag();data.putInt("version",1);data.putBoolean("wide",wide);
-        for(int index=0;index<2;index++)if(!items[index].isEmpty())data.putString("slot"+index,Base64.getEncoder().encodeToString(items[index].serializeAsBytes()));
+        for(int index=0;index<2;index++)if(!items[index].isEmpty())data.putString("slot"+index,net.kaleidoscope.lib.item.Items.encodeBytes(items[index]));
         tag.put("tavern_bar_cabinet",data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
@@ -119,8 +119,8 @@ public final class BarCabinetController extends BlockEntityController {
         if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown bar cabinet data version");
         var restored=new ItemStack[2];
         for(int index=0;index<2;index++) {
-            String encoded=data.getString("slot"+index,"");if(encoded.length()>3_000_000)throw new IllegalArgumentException("Oversized cabinet item");
-            restored[index]=encoded.isEmpty()?ItemStack.empty():copy(ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded)));
+            String encoded=data.getString("slot"+index,"");
+            restored[index]=encoded.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(encoded));
         }
         System.arraycopy(restored,0,items,0,2);for(int index=0;index<2;index++){epochs[index]++;removed[index]=null;admitted[index]=null;}transientDirty=false;
         wide=data.getBoolean("wide",false)&&!items[0].isEmpty();dirty=true;

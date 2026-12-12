@@ -63,11 +63,11 @@ public final class GlasswareHolderController extends BlockEntityController {
     @Override public void onLoad(){contents.display.activate();dirty=true;tick();}
     @Override public void onUnload(){contents.display.deactivate();}
     @Override public void onRemove(){if(destroyed)return;destroyed=true;contents.display.deactivate();var drops=Arrays.stream(items).map(GlasswareHolderController::copy).toList();Arrays.fill(items,ItemStack.empty());if(blockEntity.world!=null&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))for(var item:drops)if(!item.isEmpty())world().dropItem(location(),item);}
-    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<4;slot++)if(!items[slot].isEmpty())data.putString("slot"+slot,Base64.getEncoder().encodeToString(items[slot].serializeAsBytes()));tag.put("tavern_glassware_holder",data);}
+    @Override public void saveCustomData(CompoundTag tag){var data=new CompoundTag();data.putInt("version",1);for(int slot=0;slot<4;slot++)if(!items[slot].isEmpty())data.putString("slot"+slot,net.kaleidoscope.lib.item.Items.encodeBytes(items[slot]));tag.put("tavern_glassware_holder",data);}
     @Override public void loadCustomData(CompoundTag tag) {
         if(busy)throw new IllegalStateException("Cannot replace cup cells during a transfer");
         var data=tag.getCompound("tavern_glassware_holder");if(data==null)return;if(data.getInt("version",0)!=1)throw new IllegalArgumentException("Unknown glassware holder data version");var restored=new ItemStack[4];
-        for(int slot=0;slot<4;slot++){String value=data.getString("slot"+slot,"");if(value.length()>3_000_000)throw new IllegalArgumentException("Oversized cup data");restored[slot]=value.isEmpty()?ItemStack.empty():copy(ItemStack.deserializeBytes(Base64.getDecoder().decode(value)));}
+        for(int slot=0;slot<4;slot++){String value=data.getString("slot"+slot,"");restored[slot]=value.isEmpty()?ItemStack.empty():copy(net.kaleidoscope.lib.item.Items.decodeBytes(value));}
         System.arraycopy(restored,0,items,0,4);dirty=true;
     }
 }

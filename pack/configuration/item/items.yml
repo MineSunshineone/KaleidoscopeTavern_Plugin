@@ -712,7 +712,9 @@ items:
         minecraft:max_stack_size: 16
         minecraft:consumable:
           consume_seconds: 3600
-          animation: trident
+          animation:
+            $$>=1.21.11: trident
+            $$<1.21.11: spear
           has_consume_particles: false
           sound: minecraft:intentionally_empty
       lore:
@@ -1587,6 +1589,8 @@ items:
       item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
   show:kaleidoscope_tavern/barrel_closed:
     material: minecraft:paper
+    legacy_model:
+      path: kaleidoscope_tavern:item/ported/barrel/close_0
     model:
       type: composite
       models:
@@ -1841,6 +1845,8 @@ items:
       item_name: <!i><gray>酒馆内部模型 <dark_gray>（展示模型）
   show:kaleidoscope_tavern/barrel_open:
     material: minecraft:paper
+    legacy_model:
+      path: kaleidoscope_tavern:item/ported/barrel/open_r1_0
     model:
       type: composite
       models:

@@ -17,7 +17,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
-import net.kaleidoscope.lib.hook.BridgeBytecode;
 import net.kaleidoscope.lib.util.compat.CapturedBlockWrite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -26,7 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.momirealms.craftengine.core.util.VersionHelper;
-import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -34,7 +32,6 @@ import net.momirealms.craftengine.libraries.bytebuddy.asm.AsmVisitorWrapper;
 import net.momirealms.craftengine.libraries.bytebuddy.description.method.MethodDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.loading.ClassLoadingStrategy;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.Implementation;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassWriter;
 import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.MethodVisitor;
@@ -78,17 +75,7 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
         Field callback;
         try {
             ClassLoader serverLoader = Class.forName(TARGET).getClassLoader();
-            Class<?> bridge;
-            try {
-                bridge = Class.forName(BRIDGE, false, serverLoader);
-            } catch (ClassNotFoundException absent) {
-                var locator = BridgeBytecode.locator(pluginLoader);
-                bridge = new ByteBuddy()
-                        .redefine(TypePool.Default.of(locator).describe(BRIDGE).resolve(), locator)
-                        .make()
-                        .load(serverLoader, ClassLoadingStrategy.Default.INJECTION)
-                        .getLoaded();
-            }
+            Class<?> bridge = NativeHookInstaller.injectClass(serverLoader, TreeGenerationBridge.class);
             for (String name : new String[]{"begin", "context"}) {
                 bridge.getMethod(name, Object.class);
             }
@@ -102,35 +89,15 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot inject server-loader tree bridge", error);
         }
-        Instrumentation instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicBoolean transformed = new AtomicBoolean();
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        transformed.set(true);
-                    }
-                })
-                .type(named(TARGET))
-                .transform((builder, type, loader, module, domain) -> visitor(builder))
-                .installOn(instrumentation);
-        if (failure.get() != null || !transformed.get()) {
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Tree decoration hook failed", failure.get());
-        }
+        NativeHookInstaller.InstalledHook hook = NativeHookInstaller.retransform(
+                "Tavern tree decoration",
+                named(TARGET),
+                1,
+                (builder, type, loader, module, domain) -> visitor(builder));
         try {
             callback.set(null, handler);
         } catch (ReflectiveOperationException error) {
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+            hook.close();
             throw new IllegalStateException(error);
         }
         return () -> {
@@ -138,9 +105,8 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
                 callback.set(null, null);
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException(error);
-            }
-            if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Could not restore TreeFeature");
+            } finally {
+                hook.close();
             }
         };
     }
@@ -202,7 +168,8 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
         RandomSource random = context.random();
         WorldGenLevel level;
         try {
-            level = (WorldGenLevel) CONTEXT_LEVEL.invokeExact(context);
+            Object rawLevel = CONTEXT_LEVEL.invokeExact(context);
+            level = (WorldGenLevel) rawLevel;
         } catch (Throwable error) {
             if (error instanceof Error err) {
                 throw err;

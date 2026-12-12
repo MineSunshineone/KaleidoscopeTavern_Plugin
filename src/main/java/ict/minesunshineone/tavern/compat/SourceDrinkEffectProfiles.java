@@ -30,11 +30,15 @@ public final class SourceDrinkEffectProfiles {
     }
 
     public static SourceDrinkEffectProfiles load(Path packRoot, InputStream bundled) throws IOException {
+        return load(packRoot, bundled, FILES);
+    }
+
+    public static SourceDrinkEffectProfiles load(Path packRoot, InputStream bundled, Set<String> files) throws IOException {
         if (bundled == null) throw new IOException("Missing built-in Tavern pack");
         var defaults = new HashMap<Path, Map<String, Map<String, Object>>>();
         try (var zip = new ZipInputStream(bundled)) {
             for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
-                if (entry.isDirectory() || !FILES.contains(entry.getName())) continue;
+                if (entry.isDirectory() || !files.contains(entry.getName())) continue;
                 var bytes = zip.readNBytes(MAX_BYTES + 1);
                 if (bytes.length > MAX_BYTES) throw new IOException("Oversized drink effect defaults " + entry.getName());
                 var data = CeYaml.load(new String(bytes, StandardCharsets.UTF_8)).getConfigurationSection(SECTION);
@@ -52,7 +56,7 @@ public final class SourceDrinkEffectProfiles {
                     throw new IOException("Duplicate built-in drink file " + entry.getName());
             }
         }
-        if (defaults.size() != FILES.size()) throw new IOException("Incomplete source drink defaults");
+        if (defaults.size() != files.size()) throw new IOException("Incomplete source drink defaults");
         return new SourceDrinkEffectProfiles(defaults);
     }
 

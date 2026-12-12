@@ -1178,7 +1178,7 @@ public final class TavernItemCompat implements ItemCompatBridge {
         @Override public Object sectionState(Object packet, net.momirealms.craftengine.core.world.BlockPos point) {
             try {
                 long expected = sectionAt(point);
-                SectionPos section = (SectionPos) this.sectionPos.invokeExact(packet);
+                SectionPos section = (SectionPos) (Object) this.sectionPos.invokeExact(packet);
                 if (section.asLong() != expected) return null;
                 short[] at = (short[]) (Object) this.positions.invokeExact(packet);
                 BlockState[] values = (BlockState[]) (Object) this.states.invokeExact(packet);
