@@ -1,7 +1,7 @@
 plugins { id 'java' }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.4').get()
+version = providers.gradleProperty('version').orElse('26.12.5').get()
 
 repositories {
     mavenLocal()
@@ -11,7 +11,7 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.4').get()
+def kaleidoscopeLibVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse('26.12.5').get()
 def includeResourcePack = providers.gradleProperty('includeResourcePack').map { it.toBoolean() }.orElse(false).get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
