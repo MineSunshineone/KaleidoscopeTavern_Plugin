@@ -13,6 +13,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,6 +38,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.BundleDelimiterPacket;
 import net.minecraft.network.protocol.BundlePacket;
@@ -287,6 +289,40 @@ public final class TavernItemCompat implements ItemCompatBridge {
         }
     }
 
+    private static final class InteractionNative {
+        static final Object FAIL;
+        static final MethodHandle CONSUMES_ACTION;
+
+        static {
+            try {
+                Class<?> type = net.minecraft.world.InteractionResult.class;
+                FAIL = type.getField("FAIL").get(null);
+                CONSUMES_ACTION = MethodHandles.publicLookup().unreflect(type.getMethod("consumesAction"))
+                        .asType(MethodType.methodType(boolean.class, Object.class));
+            } catch (ReflectiveOperationException error) {
+                throw new ExceptionInInitializerError(error);
+            }
+        }
+
+        static boolean isFail(Object result) {
+            return FAIL.equals(result);
+        }
+
+        static boolean consumesAction(Object result) {
+            if (result == null) {
+                return false;
+            }
+            try {
+                return (boolean) CONSUMES_ACTION.invokeExact(result);
+            } catch (Throwable error) {
+                if (error instanceof Error err) {
+                    throw err;
+                }
+                throw new IllegalStateException("Cannot inspect InteractionResult.consumesAction()", error);
+            }
+        }
+    }
+
     public TavernItemCompat() { }
 
     @Override
@@ -380,12 +416,12 @@ public final class TavernItemCompat implements ItemCompatBridge {
         int minZ = (z - radius) >> 4, maxZ = (z + radius) >> 4;
         for (int cx = minX; cx <= maxX; cx++) {
             for (int cz = minZ; cz <= maxZ; cz++) {
-                if (!world.isChunkLoaded(cx, cz)) {
+                if (!world.isChunkLoaded(cx, cz) || !Bukkit.isOwnedByCurrentRegion(world, cx, cz)) {
                     return false;
                 }
             }
         }
-        return Bukkit.isOwnedByCurrentRegion(world, minX, minZ, maxX, maxZ);
+        return true;
     }
 
     @Override
@@ -684,11 +720,11 @@ public final class TavernItemCompat implements ItemCompatBridge {
             mode.interactResult = false;
             mode.firedInteract = false;
             ItemStack held = actor.getItemInHand(hand);
-            net.minecraft.world.InteractionResult result = mode.useItemOn(actor, level, held, hand, hit);
-            if (mode.interactResult || net.minecraft.world.InteractionResult.FAIL.equals(result)) {
+            Object result = mode.useItemOn(actor, level, held, hand, hit);
+            if (mode.interactResult || InteractionNative.isFail(result)) {
                 return InteractionResult.FAIL;
             }
-            if (result.consumesAction() || viewer.hasInteractionInThisTick()) {
+            if (InteractionNative.consumesAction(result) || viewer.hasInteractionInThisTick()) {
                 return InteractionResult.SUCCESS_AND_CANCEL;
             }
             if (!stillValid.getAsBoolean()) {
@@ -697,10 +733,10 @@ public final class TavernItemCompat implements ItemCompatBridge {
             held = actor.getItemInHand(hand);
             if (!held.isEmpty()) {
                 result = mode.useItem(actor, level, held, hand);
-                if (net.minecraft.world.InteractionResult.FAIL.equals(result)) {
+                if (InteractionNative.isFail(result)) {
                     return InteractionResult.FAIL;
                 }
-                if (result.consumesAction() || viewer.hasInteractionInThisTick()) {
+                if (InteractionNative.consumesAction(result) || viewer.hasInteractionInThisTick()) {
                     return InteractionResult.SUCCESS_AND_CANCEL;
                 }
             }
@@ -946,26 +982,64 @@ public final class TavernItemCompat implements ItemCompatBridge {
         }
 
         private static Packet<?> bundleDelimiter() {
-            var protocol = GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(RegistryAccess.EMPTY));
-            List<Packet<?>> output = new ArrayList<>();
-            protocol.bundlerInfo().unbundlePacket(new ClientboundBundlePacket(List.of()), output::add);
-            if (output.size() != 2 || output.getFirst() != output.getLast() || !(output.getFirst() instanceof BundleDelimiterPacket<?>)) {
-                throw new IllegalStateException("Cannot resolve canonical play bundle delimiter");
+            try {
+                Object template = GameProtocols.class.getField("CLIENTBOUND_TEMPLATE").get(null);
+                Method bind = template.getClass().getMethod("bind", Function.class);
+                bind.setAccessible(true);
+                ProtocolInfo<?> protocol = (ProtocolInfo<?>) bind.invoke(
+                        template, RegistryFriendlyByteBuf.decorator(RegistryAccess.EMPTY));
+                List<Packet<?>> output = new ArrayList<>();
+                protocol.bundlerInfo().unbundlePacket(new ClientboundBundlePacket(List.of()), output::add);
+                if (output.size() != 2 || output.getFirst() != output.getLast() || !(output.getFirst() instanceof BundleDelimiterPacket<?>)) {
+                    throw new IllegalStateException("Cannot resolve canonical play bundle delimiter");
+                }
+                return output.getFirst();
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Cannot bind GameProtocols.CLIENTBOUND_TEMPLATE", error);
             }
-            return output.getFirst();
         }
 
         private static Map<String, Integer> clientIds() {
-            Map<String, Integer> result = new HashMap<>();
-            GameProtocols.CLIENTBOUND_TEMPLATE.details().listPackets((type, packetId) -> {
+            try {
+                Map<String, Integer> result = new HashMap<>();
+                Object template = GameProtocols.class.getField("CLIENTBOUND_TEMPLATE").get(null);
+                Object target = template;
                 try {
-                    Object id = type.getClass().getMethod("id").invoke(type);
-                    result.put(id.toString(), packetId);
-                } catch (ReflectiveOperationException error) {
-                    throw new IllegalStateException("Cannot read PacketType.id()", error);
+                    Method details = template.getClass().getMethod("details");
+                    details.setAccessible(true);
+                    target = details.invoke(template);
+                } catch (NoSuchMethodException legacyBefore1215) {
+                    // MC 1.21.1-1.21.4 exposes listPackets directly on ProtocolInfo.Unbound
                 }
-            });
-            return Map.copyOf(result);
+                Method listPackets = null;
+                for (Method candidate : target.getClass().getMethods()) {
+                    if ("listPackets".equals(candidate.getName()) && candidate.getParameterCount() == 1) {
+                        listPackets = candidate;
+                        break;
+                    }
+                }
+                if (listPackets == null) {
+                    throw new NoSuchMethodException("listPackets on " + target.getClass().getName());
+                }
+                listPackets.setAccessible(true);
+                Class<?> visitorType = listPackets.getParameterTypes()[0];
+                Object visitor = Proxy.newProxyInstance(
+                        visitorType.getClassLoader(),
+                        new Class<?>[]{visitorType},
+                        (proxy, method, args) -> {
+                            if (args != null && args.length == 2) {
+                                Method idMethod = args[0].getClass().getMethod("id");
+                                idMethod.setAccessible(true);
+                                Object id = idMethod.invoke(args[0]);
+                                result.put(id.toString(), (Integer) args[1]);
+                            }
+                            return null;
+                        });
+                listPackets.invoke(target, visitor);
+                return Map.copyOf(result);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Cannot read GameProtocols clientbound packet IDs", error);
+            }
         }
 
         private static MethodHandle fieldGetter(MethodHandles.Lookup lookup, Class<?> type, String name) throws ReflectiveOperationException {

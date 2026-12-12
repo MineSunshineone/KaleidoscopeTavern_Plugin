@@ -87,7 +87,11 @@ public final class TavernEffectCompat implements EffectCompatBridge {
     private static final String WATER_BRIDGE = "ict.minesunshineone.tavern.effect.WaterWalkingBridge";
 
     private static final Method JUMP_POWER = declaredMethod(LivingEntity.class, "getJumpPower");
-    private static final Field RECEIVED_MOVEMENT = declaredField(ServerGamePacketListenerImpl.class, "receivedMovementThisTick");
+    private static final Field RECEIVED_MOVEMENT = optionalDeclaredField(ServerGamePacketListenerImpl.class, "receivedMovementThisTick");
+    private static final Field RECEIVED_MOVE_PACKETS = RECEIVED_MOVEMENT != null ? null
+            : optionalDeclaredField(ServerGamePacketListenerImpl.class, "receivedMovePacketCount");
+    private static final Field KNOWN_MOVE_PACKETS = RECEIVED_MOVEMENT != null ? null
+            : optionalDeclaredField(ServerGamePacketListenerImpl.class, "knownMovePacketCount");
 
     private static volatile MethodHandle hurtHandle;
     private static volatile boolean hurtInitialized;
@@ -382,7 +386,8 @@ public final class TavernEffectCompat implements EffectCompatBridge {
 
     @Override
     public void validateMovement() {
-        if (JUMP_POWER.getReturnType() != float.class || RECEIVED_MOVEMENT.getType() != boolean.class) {
+        if (JUMP_POWER.getReturnType() != float.class
+                || (RECEIVED_MOVEMENT != null && RECEIVED_MOVEMENT.getType() != boolean.class)) {
             throw new IllegalStateException("Unsupported client movement bindings");
         }
     }
@@ -390,7 +395,14 @@ public final class TavernEffectCompat implements EffectCompatBridge {
     @Override
     public boolean playerMoved(Player player) {
         try {
-            return RECEIVED_MOVEMENT.getBoolean(((ServerPlayer) CraftEntityProxy.INSTANCE.getEntity(player)).connection);
+            Object connection = ((ServerPlayer) CraftEntityProxy.INSTANCE.getEntity(player)).connection;
+            if (RECEIVED_MOVEMENT != null) {
+                return RECEIVED_MOVEMENT.getBoolean(connection);
+            }
+            if (RECEIVED_MOVE_PACKETS != null && KNOWN_MOVE_PACKETS != null) {
+                return RECEIVED_MOVE_PACKETS.getInt(connection) != KNOWN_MOVE_PACKETS.getInt(connection);
+            }
+            return true;
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException(error);
         }
@@ -782,13 +794,13 @@ public final class TavernEffectCompat implements EffectCompatBridge {
         }
     }
 
-    private static Field declaredField(Class<?> owner, String name) {
+    private static Field optionalDeclaredField(Class<?> owner, String name) {
         try {
             Field field = owner.getDeclaredField(name);
             field.setAccessible(true);
             return field;
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException(error);
+        } catch (NoSuchFieldException absent) {
+            return null;
         }
     }
 

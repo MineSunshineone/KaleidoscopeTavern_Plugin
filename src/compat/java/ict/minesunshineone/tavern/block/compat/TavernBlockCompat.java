@@ -96,7 +96,7 @@ public final class TavernBlockCompat implements BlockCompatBridge {
     @Override
     public Entity mountWetSofaSeat(Player player, double x, int y, double z, float yaw, double seatedFeetY) {
         var rider = ((CraftPlayer) player).getHandle();
-        if (!(rider.level() instanceof ServerLevel level) || rider.isPassenger()) {
+        if (!(((net.minecraft.world.entity.Entity) rider).level() instanceof ServerLevel level) || rider.isPassenger()) {
             return null;
         }
         WetSofaSeatEntity seat = new WetSofaSeatEntity(level, y);
