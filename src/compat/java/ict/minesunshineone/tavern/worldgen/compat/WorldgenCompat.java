@@ -7,6 +7,7 @@ import ict.minesunshineone.tavern.worldgen.WorldgenCompatBridge;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,9 +55,19 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
     private static final String CONTEXT = "net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecorator$Context";
     private static final String BRIDGE = "ict.minesunshineone.tavern.worldgen.TreeGenerationBridge";
 
+    private static final MethodHandle CONTEXT_LEVEL = resolveContextLevel();
     private static volatile MethodHandle configuredFeatureGetter;
     private static volatile MethodHandle configuredConfigGetter;
     private static volatile MethodHandle placeContextConfigGetter;
+
+    private static MethodHandle resolveContextLevel() {
+        try {
+            return MethodHandles.publicLookup().unreflect(TreeDecorator.Context.class.getMethod("level"))
+                    .asType(MethodType.methodType(Object.class, TreeDecorator.Context.class));
+        } catch (ReflectiveOperationException error) {
+            throw new ExceptionInInitializerError(error);
+        }
+    }
 
     private record Written(BlockPos pos, BlockState before, BlockState after, CapturedBlockWrite capture) { }
 
@@ -189,7 +200,15 @@ public final class WorldgenCompat implements WorldgenCompatBridge {
     public void decorateTree(Object treeContext, List<ResolvedVine> decorators, BooleanSupplier stillValid) {
         TreeDecorator.Context context = (TreeDecorator.Context) treeContext;
         RandomSource random = context.random();
-        WorldGenLevel level = (WorldGenLevel) context.level();
+        WorldGenLevel level;
+        try {
+            level = (WorldGenLevel) CONTEXT_LEVEL.invokeExact(context);
+        } catch (Throwable error) {
+            if (error instanceof Error err) {
+                throw err;
+            }
+            throw new IllegalStateException("Cannot read TreeDecorator.Context.level()", error);
+        }
         Iterable<BlockPos> leaves = context.leaves();
         List<Written> written = new ArrayList<>();
         try {
